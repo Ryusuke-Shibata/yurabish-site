@@ -1,0 +1,3525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vocab Cards">
+  <meta name="description" content="Android片手操作に最適化した英語学習フラッシュカード＆4択クイズアプリ">
+  <title>Vocab Cards</title>
+  <!-- ホーム画面追加・タブ用のインラインSVGアイコン -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='10' y='14' width='44' height='36' rx='8' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='22' fill='%2338bdf8'%3EVC%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-base: #0b1120;
+      --bg-surface: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-elevated: #263449;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --border-strong: #475569;
+
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-strong: #0284c7;
+
+      --review: #f59e0b;
+      --review-soft: rgba(245, 158, 11, 0.16);
+      --review-dark: #b45309;
+
+      --mastered: #22c55e;
+      --mastered-soft: rgba(34, 197, 94, 0.16);
+      --mastered-dark: #15803d;
+
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.16);
+
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      line-height: 1.5;
+      overscroll-behavior-y: none;
+    }
+
+    button, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    /* アプリ全体シェル（モバイル全画面・PCでは中央カラム） */
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 560px) {
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    /* ヘッダー */
+    .app-header {
+      flex-shrink: 0;
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.is-active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .filter-count-badge {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      color: #0b1120;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-count-badge.hidden {
+      display: none;
+    }
+
+    /* 進捗バーエリア */
+    .progress-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+    }
+
+    .progress-percent {
+      font-weight: 700;
+      color: var(--mastered);
+      font-size: 0.82rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background-color: var(--bg-card);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .progress-fill-mastered {
+      height: 100%;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill-review {
+      height: 100%;
+      background-color: var(--review);
+      transition: width 0.3s ease;
+    }
+
+    /* モード切替タブ */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background-color: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .mode-tab {
+      height: 36px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.18s, color 0.18s;
+    }
+
+    .mode-tab.is-active {
+      background-color: var(--bg-card-elevated);
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 絞り込みフィルタードロワー */
+    .filter-panel {
+      flex-shrink: 0;
+      background-color: #131c31;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 15;
+    }
+
+    .filter-panel.is-open {
+      display: flex;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-field.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .filter-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .filter-select {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .filter-select:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .text-link-btn {
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .text-link-btn:active {
+      background-color: var(--accent-soft);
+    }
+
+    /* アクティブフィルター簡易表示バー */
+    .active-filter-bar {
+      flex-shrink: 0;
+      padding: 6px 16px;
+      background-color: rgba(15, 23, 42, 0.7);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+    }
+
+    .active-filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
+    }
+
+    .active-filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mini-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .mini-chip.is-accent {
+      border-color: rgba(56, 189, 248, 0.5);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .counter-pill {
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* メインコンテンツエリア */
+    .main-stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* バッジ共通 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+    }
+
+    .badge-category {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-pos {
+      background-color: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .badge-scene {
+      background-color: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      border-color: rgba(99, 102, 241, 0.32);
+    }
+
+    .badge-priority {
+      background-color: rgba(250, 204, 21, 0.14);
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.3);
+    }
+
+    .badge-priority-high {
+      background-color: rgba(250, 204, 21, 0.18);
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.42);
+    }
+
+    .badge-priority-mid {
+      background-color: rgba(251, 191, 36, 0.13);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.28);
+    }
+
+    .badge-priority-low {
+      background-color: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.32);
+    }
+
+    .badge-source {
+      background-color: var(--purple-soft);
+      color: var(--purple);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
+    .badge-status-未着手 {
+      background-color: rgba(100, 116, 139, 0.22);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .badge-status-要復習 {
+      background-color: var(--review-soft);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .badge-status-習得済 {
+      background-color: var(--mastered-soft);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    /* フラッシュカード */
+    .flashcard-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 290px;
+    }
+
+    .flashcard {
+      flex: 1;
+      background: linear-gradient(160deg, var(--bg-card) 0%, #172133 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .flashcard:active {
+      transform: scale(0.992);
+    }
+
+    .flashcard.is-flipped {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(160deg, #1d2a40 0%, #162032 100%);
+    }
+
+    .card-face-enter {
+      animation: cardFadeIn 0.2s ease-out;
+    }
+
+    @keyframes cardFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-center-front {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+      padding: 14px 4px;
+    }
+
+    .term-display {
+      font-size: clamp(1.65rem, 6.8vw, 2.25rem);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      word-break: break-word;
+      letter-spacing: -0.01em;
+    }
+
+    .speak-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .speak-btn:active {
+      transform: scale(0.95);
+    }
+
+    .speak-btn.is-speaking {
+      background-color: var(--accent);
+      color: #0b1120;
+    }
+
+    .speak-btn-sm {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 0.78rem;
+    }
+
+    .tap-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* カード裏面 */
+    .card-back-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      user-select: text;
+    }
+
+    .back-term-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.8);
+    }
+
+    .back-term-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      word-break: break-word;
+    }
+
+    .meaning-box {
+      background-color: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-sub);
+    }
+
+    .ja-def {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .en-def {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .example-box {
+      background-color: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .example-text {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      line-height: 1.55;
+      font-style: italic;
+    }
+
+    /* 4択クイズUI */
+    .quiz-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .quiz-prompt-card {
+      background: linear-gradient(160deg, var(--bg-card) 0%, #172133 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .quiz-term-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0 2px;
+    }
+
+    .quiz-term {
+      font-size: clamp(1.4rem, 5.8vw, 1.85rem);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .quiz-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.985);
+      background-color: var(--bg-card-elevated);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-key {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-btn.is-correct {
+      background-color: var(--mastered-soft);
+      border-color: var(--mastered);
+      color: #dcfce7;
+    }
+
+    .choice-btn.is-correct .choice-key {
+      background-color: var(--mastered);
+      border-color: var(--mastered);
+      color: #052e16;
+    }
+
+    .choice-btn.is-wrong {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+      color: #ffe4e6;
+    }
+
+    .choice-btn.is-wrong .choice-key {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-dimmed {
+      opacity: 0.45;
+    }
+
+    /* クイズ解説パネル */
+    .quiz-feedback {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: #131c31;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: cardFadeIn 0.2s ease-out;
+    }
+
+    .quiz-feedback.is-correct {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .quiz-feedback.is-wrong {
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .feedback-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .feedback-banner.is-correct {
+      color: #4ade80;
+    }
+
+    .feedback-banner.is-wrong {
+      color: #fb7185;
+    }
+
+    .quick-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .quick-status-btn {
+      flex: 1;
+      height: 36px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .quick-status-btn.is-review.is-selected {
+      background-color: var(--review-soft);
+      border-color: var(--review);
+      color: #fbbf24;
+    }
+
+    .quick-status-btn.is-mastered.is-selected {
+      background-color: var(--mastered-soft);
+      border-color: var(--mastered);
+      color: #4ade80;
+    }
+
+    /* 完了画面・空状態 */
+    .state-card {
+      flex: 1;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .state-emoji {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .state-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .state-desc {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      max-width: 320px;
+    }
+
+    .score-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .score-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .score-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-label {
+      font-size: 0.7rem;
+      color: var(--text-sub);
+    }
+
+    /* 下部固定アクションバー（片手・親指操作最適化） */
+    .bottom-dock {
+      flex-shrink: 0;
+      padding: 10px 16px calc(12px + var(--safe-bottom));
+      background: rgba(15, 23, 42, 0.97);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .dock-sub-nav {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr;
+      gap: 8px;
+    }
+
+    .sub-action-btn {
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .sub-action-btn:active:not(:disabled) {
+      transform: scale(0.96);
+      background-color: var(--bg-card-elevated);
+      color: var(--text-main);
+    }
+
+    .sub-action-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .sub-action-btn.is-accent {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .dock-primary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dock-primary-row.is-single {
+      grid-template-columns: 1fr;
+    }
+
+    .primary-btn {
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, filter 0.15s, opacity 0.15s;
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .btn-review {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #0b1120;
+      box-shadow: 0 6px 16px -4px rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-mastered {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #052e16;
+      box-shadow: 0 6px 16px -4px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-accent {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #082f49;
+      box-shadow: 0 6px 16px -4px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+    }
+
+    /* 設定モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px calc(18px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+      animation: sheetUp 0.18s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .setting-section {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .rate-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .rate-btn {
+      height: 38px;
+      border-radius: 9px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .rate-btn.is-active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .export-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .export-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background-color: var(--bg-card);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .export-btn:active {
+      transform: scale(0.97);
+      background-color: var(--accent-soft);
+    }
+
+    .export-btn.is-full {
+      grid-column: 1 / -1;
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .export-btn.is-import {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+    }
+
+    .export-btn.is-import:active {
+      background-color: var(--mastered-soft);
+    }
+
+    .visually-hidden-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .sync-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .sync-meta strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .sync-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s, transform 0.1s, opacity 0.15s;
+    }
+
+    .sync-btn:active:not(:disabled) {
+      transform: scale(0.98);
+      background-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .sync-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .export-feedback {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      line-height: 1.4;
+    }
+
+    .export-feedback.is-success {
+      display: block;
+      background-color: var(--mastered-soft);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    .export-feedback.is-error {
+      display: block;
+      background-color: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .danger-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 11px;
+      background-color: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .danger-btn:active {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .confirm-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .confirm-box.is-open {
+      display: flex;
+    }
+
+    .confirm-text {
+      font-size: 0.8rem;
+      color: #fda4af;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .confirm-exec-btn {
+      height: 40px;
+      border-radius: 9px;
+      background-color: var(--danger);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .confirm-cancel-btn {
+      height: 40px;
+      border-radius: 9px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .storage-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background-color: #020617;
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">VC</span>
+          <h1 class="brand-title">Vocab Cards</h1>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="filterToggleBtn" class="icon-btn" aria-expanded="false" aria-controls="filterPanel">
+            <span>絞り込み</span>
+            <span id="filterCountBadge" class="filter-count-badge hidden">0</span>
+          </button>
+          <button type="button" id="settingsOpenBtn" class="icon-btn" aria-label="設定を開く">
+            <span>⚙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 進捗バー（現在の絞り込み対象に対する習得率） -->
+      <div class="progress-block" aria-live="polite">
+        <div class="progress-meta">
+          <span id="progressSummaryText">習得済 0 / 0（要復習 0）</span>
+          <span id="progressPercentText" class="progress-percent">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div id="progressFillMastered" class="progress-fill-mastered" style="width: 0%"></div>
+          <div id="progressFillReview" class="progress-fill-review" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- モード切替 -->
+      <nav class="mode-tabs" role="tablist" aria-label="学習モード">
+        <button type="button" id="tabFlashcard" class="mode-tab is-active" role="tab" aria-selected="true">
+          フラッシュカード
+        </button>
+        <button type="button" id="tabQuiz" class="mode-tab" role="tab" aria-selected="false">
+          4択クイズ
+        </button>
+      </nav>
+    </header>
+
+    <!-- 絞り込みフィルターパネル -->
+    <section id="filterPanel" class="filter-panel" aria-label="絞り込み条件">
+      <div class="filter-grid">
+        <label class="filter-field">
+          <span class="filter-label">カテゴリ</span>
+          <select id="filterCategory" class="filter-select">
+            <option value="すべて">すべて</option>
+            <option value="単語">単語</option>
+            <option value="表現">表現</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span class="filter-label">優先度</span>
+          <select id="filterPriority" class="filter-select">
+            <option value="すべて">すべて</option>
+            <option value="★★★">★★★ のみ</option>
+            <option value="★★☆">★★☆ のみ</option>
+            <option value="★☆☆">★☆☆ のみ</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span class="filter-label">利用シーン</span>
+          <select id="filterScene" class="filter-select">
+            <option value="すべて">すべて</option>
+            <option value="ビジネス">ビジネス</option>
+            <option value="日常">日常</option>
+            <option value="両方">両方</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span class="filter-label">習熟度</span>
+          <select id="filterStatus" class="filter-select">
+            <option value="すべて">すべて</option>
+            <option value="未着手">未着手</option>
+            <option value="要復習">要復習</option>
+            <option value="習得済">習得済</option>
+          </select>
+        </label>
+        <label class="filter-field is-full">
+          <span class="filter-label">出典</span>
+          <select id="filterSource" class="filter-select">
+            <option value="すべて">すべて</option>
+          </select>
+        </label>
+      </div>
+      <div class="filter-footer">
+        <span id="filterMatchCount">該当: 0件</span>
+        <button type="button" id="resetFiltersBtn" class="text-link-btn">条件をすべて解除</button>
+      </div>
+    </section>
+
+    <!-- 現在の絞り込み状況＆カード番号バー -->
+    <div class="active-filter-bar">
+      <div id="activeFilterChips" class="active-filter-chips"></div>
+      <div id="sessionCounter" class="counter-pill">0 / 0</div>
+    </div>
+
+    <!-- メインステージ -->
+    <main id="mainStage" class="main-stage"></main>
+
+    <!-- 下部固定アクションバー（片手操作用） -->
+    <footer id="bottomDock" class="bottom-dock"></footer>
+  </div>
+
+  <!-- 設定モーダル -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settingsTitle" class="modal-title">設定・学習データ</h2>
+        <button type="button" id="settingsCloseBtn" class="icon-btn" aria-label="設定を閉じる">閉じる</button>
+      </div>
+
+      <div class="setting-section">
+        <span class="setting-label">全体の習熟状況</span>
+        <div id="overallStatsGrid" class="score-summary"></div>
+      </div>
+
+      <div class="setting-section">
+        <span class="setting-label">マスタデータ同期（Googleスプレッドシート）</span>
+        <div id="masterSyncMeta" class="sync-meta">読み込み中...</div>
+        <button type="button" id="syncMasterBtn" class="sync-btn">
+          <span aria-hidden="true">↻</span>
+          <span>マスタを最新に更新</span>
+        </button>
+        <p id="syncFeedback" class="export-feedback" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="setting-section">
+        <span class="setting-label">英語音声の読み上げ速度（en-US）</span>
+        <div class="rate-buttons" id="speechRateButtons">
+          <button type="button" class="rate-btn" data-rate="0.8">遅め 0.8x</button>
+          <button type="button" class="rate-btn" data-rate="1.0">標準 1.0x</button>
+          <button type="button" class="rate-btn" data-rate="1.15">速め 1.15x</button>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <span class="setting-label">進捗JSONの入出力・TSVコピー</span>
+        <div class="export-actions">
+          <button type="button" id="exportJsonBtn" class="export-btn">
+            <span aria-hidden="true">⬇</span>
+            <span>進捗JSON保存</span>
+          </button>
+          <button type="button" id="importJsonBtn" class="export-btn is-import">
+            <span aria-hidden="true">⬆</span>
+            <span>進捗JSON読込</span>
+          </button>
+          <button type="button" id="exportTsvBtn" class="export-btn is-full">
+            <span aria-hidden="true">📋</span>
+            <span>TSVコピー（スプレッドシート用）</span>
+          </button>
+        </div>
+        <input type="file" id="importJsonInput" class="visually-hidden-input" accept=".json,application/json">
+        <p id="exportFeedback" class="export-feedback" role="status" aria-live="polite"></p>
+        <p class="storage-note">
+          進捗JSONは端末内の習熟度（単語・表現ごと）のバックアップ・別端末への復元用、TSVコピーはスプレッドシート貼り付け用です。
+        </p>
+      </div>
+
+      <div class="setting-section">
+        <span class="setting-label">学習進捗のリセット</span>
+        <button type="button" id="openResetConfirmBtn" class="danger-btn">すべての進捗を「未着手」に戻す</button>
+        <div id="resetConfirmBox" class="confirm-box">
+          <p class="confirm-text">保存されている習熟度（要復習・習得済）をすべて初期化します。よろしいですか？</p>
+          <div class="confirm-actions">
+            <button type="button" id="cancelResetBtn" class="confirm-cancel-btn">キャンセル</button>
+            <button type="button" id="execResetBtn" class="confirm-exec-btn">リセット実行</button>
+          </div>
+        </div>
+        <p class="storage-note">
+          データ保存先: ブラウザ内（localStorage）。将来の Google Apps Script (GAS) 連携に備え、読み込み・保存処理を分離設計しています。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       1. 公開TSV URL & 内蔵フォールバックマスタデータ（TSV形式）
+       =========================================================================
+       列構成（タブ区切り・1行目はヘッダー行）:
+       単語・表現	品詞	利用シーン	優先度	英訳	和訳	例文	習熟度	出典
+       ※初回起動時やオフライン時（キャッシュ未作成時）のみ INITIAL_VOCAB_TSV を使用します。
+       ※通常時は localStorage キャッシュを即座に表示し、裏側で MASTER_TSV_URL から最新を取得します。
+    ========================================================================= */
+    const MASTER_TSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRrlG8-egu6JpadLEiV5SAF6inaAV3C76ebzLJ_IozIJ1I22BWTPrS2UZW_1XrFLVs3DfAyBn_seLsJ/pub?gid=0&single=true&output=tsv';
+
+    const INITIAL_VOCAB_TSV = `
+単語・表現	品詞	利用シーン	優先度	英訳	和訳	例文	習熟度	出典
+contradiction	名	両方	★★★	A combination of statements or facts that are opposed to one another and cannot both be true.	矛盾、食い違い	There is a clear contradiction between your testimony and the autopsy report.	未着手	Phoenix Wright: Ace Attorney
+alibi	名	日常	★★☆	A claim or piece of evidence that one was elsewhere when an act took place.	アリバイ、現場不在証明	The suspect had a solid alibi for the night of the incident.	未着手	Phoenix Wright: Ace Attorney
+negotiate	動	ビジネス	★★★	To try to reach an agreement or compromise through formal discussion.	交渉する、折り合いをつける	We need to negotiate better terms before signing the contract.	未着手	
+streamline	動	ビジネス	★★★	To make an organization or system more efficient and effective by simplifying processes.	効率化する、合理化する	The new tool helped us streamline our weekly reporting workflow.	未着手	
+resilient	形	両方	★★☆	Able to withstand or recover quickly from difficult conditions or setbacks.	回復力のある、しなやかで打たれ強い	A resilient system continues to operate smoothly even when a server fails.	未着手	
+prosecutor	名	日常	★☆☆	A legal official who conducts the case against a defendant in a criminal court.	検察官、検事	The prosecutor presented a decisive piece of evidence to the court.	未着手	Phoenix Wright: Ace Attorney
+on the same page	熟	ビジネス	★★★	Having the same understanding or agreeing about what needs to be done.	認識が一致している、同じ考えである	Let us hold a quick meeting to make sure everyone is on the same page.	未着手	
+jump to conclusions	熟	両方	★★★	To make a hasty judgment or decision without having all the facts.	早合点する、結論を急ぐ	Do not jump to conclusions before we hear the witness out.	未着手	Phoenix Wright: Ace Attorney
+figure out	熟	両方	★★★	To understand or solve something after thinking carefully about it.	理解する、解決策を見つけ出す	We finally figured out why the build failed on Android devices.	未着手	
+touch base	熟	ビジネス	★★☆	To briefly make or renew contact with someone to share updates.	軽く連絡を取る、近況を共有する	I will touch base with the design team tomorrow afternoon.	未着手	
+hang in there	熟	日常	★★☆	Used to encourage someone to remain persistent in a difficult situation.	踏ん張って、あきらめないで頑張って	The release week is tough, so hang in there—we are almost done.	未着手	
+call it a day	熟	日常	★☆☆	To decide to stop working or doing an activity for the rest of the day.	今日はここまでにしよう、切り上げる	We have finished all the critical tasks, so let us call it a day.	未着手	
+`;
+
+    /* =========================================================================
+       2. マスタTSVパーサー・キャッシュ同期 & ローカル進捗データ層
+       =========================================================================
+       - マスタTSVキャッシュ（localStorage）と個人の学習進捗（termキー）を完全分離。
+       - マスタ同期や更新を行っても、個人の学習進捗（PROGRESS_MAP）は絶対に上書き・消去しません。
+    ========================================================================= */
+    const STORAGE_KEYS = {
+      PROGRESS_MAP: 'vocab_cards_progress_v2',            // term をキーにした習熟度マップ（個人進捗）
+      LEGACY_STATUS_MAP: 'vocab_cards_status_map_v1',     // 旧 id キー形式（自動移行用）
+      MASTER_TSV_CACHE: 'vocab_cards_master_tsv_cache_v1', // 公開TSVキャッシュ本体
+      MASTER_TSV_META: 'vocab_cards_master_tsv_meta_v1',   // キャッシュの更新日時・件数メタ情報
+      SETTINGS: 'vocab_cards_settings_v1'
+    };
+
+    const VALID_STATUSES = ['未着手', '要復習', '習得済'];
+    const VALID_PRIORITIES = ['★★★', '★★☆', '★☆☆'];
+    const VALID_SCENES = ['ビジネス', '日常', '両方'];
+    const VALID_CATEGORIES = ['単語', '表現'];
+
+    /**
+     * term を進捗マップのキーとして正規化する
+     */
+    function normalizeTermKey(term) {
+      return String(term ?? '').trim();
+    }
+
+    /**
+     * TSVセルの余分な空白・スプレッドシート由来の引用符を安全に整形する
+     */
+    function cleanTsvCell(raw) {
+      let text = String(raw ?? '').trim();
+      if (text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
+        text = text.slice(1, -1).replace(/""/g, '"').trim();
+      }
+      return text;
+    }
+
+    /**
+     * 引用符内の改行・タブにも対応した安全なTSV行・列分割パーサー
+     * @param {string} text
+     * @returns {string[][]}
+     */
+    function splitTsvRows(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"') {
+            if (next === '"') {
+              currentCell += '"';
+              i += 1;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            currentCell += ch;
+          }
+          continue;
+        }
+
+        if (ch === '"' && currentCell.length === 0) {
+          inQuotes = true;
+        } else if (ch === '\t') {
+          currentRow.push(currentCell);
+          currentCell = '';
+        } else if (ch === '\n') {
+          currentRow.push(currentCell);
+          if (currentRow.some((cell) => cell.trim() !== '')) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentCell = '';
+        } else {
+          currentCell += ch;
+        }
+      }
+
+      if (currentCell.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentCell);
+        if (currentRow.some((cell) => cell.trim() !== '')) {
+          rows.push(currentRow);
+        }
+      }
+
+      return rows;
+    }
+
+    /**
+     * 1シート統合版TSV向けに、品詞（pos）と語句（term）からカテゴリを自動判定する
+     * - pos に「熟」（または句・表現系）を含む、または term にスペースを含む → "表現"
+     * - それ以外 → "単語"
+     */
+    function inferCategory(term, pos) {
+      const normalizedPos = String(pos ?? '');
+      if (/(熟|句|表現|イディオム|フレーズ|成句|連語|慣用)/.test(normalizedPos)) {
+        return '表現';
+      }
+      if (/\s+/.test(String(term ?? '').trim())) {
+        return '表現';
+      }
+      return '単語';
+    }
+
+    /**
+     * ヘッダー行から列インデックスを推定する（ヘッダー無しなら null を返す）
+     */
+    function detectTsvColumnMap(firstRowCols) {
+      const aliases = {
+        id: ['id', '番号', 'no'],
+        category: ['カテゴリ', 'カテゴリー', 'category', '種別'],
+        term: ['単語・表現', '単語', '表現', '語句', 'term', 'word'],
+        pos: ['品詞', 'pos'],
+        scene: ['利用シーン', 'シーン', 'scene'],
+        priority: ['優先度', '重要度', 'priority'],
+        enDef: ['英訳', '英英定義', '英語定義', 'endef', 'en_def'],
+        jaDef: ['和訳', '日本語訳', '意味', 'jadef', 'ja_def'],
+        example: ['例文', 'example'],
+        status: ['習熟度', 'ステータス', '進捗', 'status'],
+        source: ['出典', 'ソース', 'タグ', 'source']
+      };
+
+      const colMap = {};
+      firstRowCols.forEach((cell, idx) => {
+        const normalized = cleanTsvCell(cell).toLowerCase();
+        Object.entries(aliases).forEach(([field, names]) => {
+          if (colMap[field] === undefined && names.includes(normalized)) {
+            colMap[field] = idx;
+          }
+        });
+      });
+
+      // term列に加えて主要列が1つ以上一致すればヘッダー行と判定
+      const matchedCount = Object.keys(colMap).length;
+      if (colMap.term !== undefined && matchedCount >= 2) {
+        return colMap;
+      }
+      return null;
+    }
+
+    /**
+     * TSV文字列を安全にパースして語彙アイテム配列に変換する
+     * 空行・改行差異・引用符内改行・列数不足・不正値があってもクラッシュせず安全にフォールバックします
+     * @param {string} tsvText
+     * @returns {Array<Object>}
+     */
+    function parseMasterTsv(tsvText) {
+      if (typeof tsvText !== 'string' || !tsvText.trim()) {
+        return [];
+      }
+
+      // BOM除去＆改行コード統一
+      const normalizedText = tsvText.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+      const rows = splitTsvRows(normalizedText);
+
+      if (rows.length === 0) {
+        return [];
+      }
+
+      const defaultColMap = {
+        term: 0,
+        pos: 1,
+        scene: 2,
+        priority: 3,
+        enDef: 4,
+        jaDef: 5,
+        example: 6,
+        status: 7,
+        source: 8
+      };
+
+      const detectedHeaderMap = detectTsvColumnMap(rows[0]);
+      const colMap = detectedHeaderMap || defaultColMap;
+      const startIndex = detectedHeaderMap ? 1 : 0;
+
+      const getCell = (cols, field) => {
+        const idx = colMap[field];
+        if (idx === undefined || idx < 0 || idx >= cols.length) return '';
+        return cleanTsvCell(cols[idx]);
+      };
+
+      const items = [];
+      const usedIds = new Set();
+
+      for (let i = startIndex; i < rows.length; i++) {
+        const cols = rows[i];
+        const term = normalizeTermKey(getCell(cols, 'term'));
+        if (!term) continue; // 単語・表現が空の行は安全にスキップ
+
+        const pos = getCell(cols, 'pos') || '-';
+        const rawCategory = getCell(cols, 'category');
+        const category = VALID_CATEGORIES.includes(rawCategory)
+          ? rawCategory
+          : inferCategory(term, pos);
+
+        const rawScene = getCell(cols, 'scene');
+        const scene = VALID_SCENES.includes(rawScene) ? rawScene : '両方';
+
+        const rawPriority = getCell(cols, 'priority');
+        const priority = VALID_PRIORITIES.includes(rawPriority) ? rawPriority : '★★☆';
+
+        const rawStatus = getCell(cols, 'status');
+        const defaultStatus = VALID_STATUSES.includes(rawStatus) ? rawStatus : '未着手';
+
+        const rawId = getCell(cols, 'id');
+        let id = rawId || `${category === '表現' ? 'p' : 'w'}-${items.length + 1}`;
+        if (usedIds.has(id)) {
+          id = `${id}-${items.length + 1}`;
+        }
+        usedIds.add(id);
+
+        items.push({
+          id,
+          category,
+          term,
+          pos,
+          scene,
+          priority,
+          enDef: getCell(cols, 'enDef'),
+          jaDef: getCell(cols, 'jaDef') || '(和訳未設定)',
+          example: getCell(cols, 'example'),
+          status: defaultStatus,
+          source: getCell(cols, 'source')
+        });
+      }
+
+      return items;
+    }
+
+    /**
+     * localStorage からマスタTSVキャッシュとメタ情報を読み込む
+     * @returns {{ tsvText: string | null, updatedAt: string | null }}
+     */
+    function readMasterTsvCache() {
+      try {
+        const tsvText = localStorage.getItem(STORAGE_KEYS.MASTER_TSV_CACHE);
+        const metaRaw = localStorage.getItem(STORAGE_KEYS.MASTER_TSV_META);
+        const meta = metaRaw ? JSON.parse(metaRaw) : null;
+        return {
+          tsvText: typeof tsvText === 'string' && tsvText.trim() ? tsvText : null,
+          updatedAt: typeof meta?.updatedAt === 'string' ? meta.updatedAt : null
+        };
+      } catch (err) {
+        console.warn('マスタキャッシュの読み込みに失敗しました:', err);
+        return { tsvText: null, updatedAt: null };
+      }
+    }
+
+    /**
+     * localStorage にマスタTSVキャッシュを保存する（個人進捗には一切触れない）
+     * @param {string} tsvText
+     * @param {number} count
+     * @returns {string} 保存した updatedAt (ISO文字列)
+     */
+    function writeMasterTsvCache(tsvText, count) {
+      const updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEYS.MASTER_TSV_CACHE, tsvText);
+        localStorage.setItem(STORAGE_KEYS.MASTER_TSV_META, JSON.stringify({
+          updatedAt,
+          count,
+          url: MASTER_TSV_URL
+        }));
+      } catch (err) {
+        console.warn('マスタキャッシュの保存に失敗しました:', err);
+      }
+      return updatedAt;
+    }
+
+    /**
+     * 公開TSV URLから最新のマスタTSV文字列を取得する（シンプルGET・CORS安全）
+     * @returns {Promise<string>}
+     */
+    async function fetchRemoteMasterTsv() {
+      const response = await fetch(MASTER_TSV_URL, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} ${response.statusText}`);
+      }
+      const text = await response.text();
+      if (!text || !text.trim()) {
+        throw new Error('取得したTSVデータが空でした');
+      }
+      return text;
+    }
+
+    /**
+     * localStorage から保存済み進捗マップ（{ [term]: status }）を読み込む内部ヘルパー
+     * @returns {Record<string, string>}
+     */
+    function readLocalProgressMap() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PROGRESS_MAP);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+        const sanitized = {};
+        Object.entries(parsed).forEach(([key, val]) => {
+          const termKey = normalizeTermKey(key);
+          if (termKey && VALID_STATUSES.includes(val)) {
+            sanitized[termKey] = val;
+          }
+        });
+        return sanitized;
+      } catch (err) {
+        console.warn('localStorageの進捗読み込みに失敗しました:', err);
+        return {};
+      }
+    }
+
+    /**
+     * localStorage に進捗マップ（{ [term]: status }）を保存する内部ヘルパー
+     * @param {Record<string, string>} progressMap
+     */
+    function writeLocalProgressMap(progressMap) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROGRESS_MAP, JSON.stringify(progressMap));
+      } catch (err) {
+        console.warn('localStorageへの進捗保存に失敗しました:', err);
+      }
+    }
+
+    /**
+     * 旧バージョン（idキー）の進捗が残っている場合、termキーへ安全に引き継ぐ
+     */
+    function migrateLegacyStatusIfNeeded(masterItems, currentProgressMap) {
+      try {
+        const legacyRaw = localStorage.getItem(STORAGE_KEYS.LEGACY_STATUS_MAP);
+        if (!legacyRaw) return currentProgressMap;
+        const legacyMap = JSON.parse(legacyRaw);
+        if (!legacyMap || typeof legacyMap !== 'object' || Array.isArray(legacyMap)) {
+          localStorage.removeItem(STORAGE_KEYS.LEGACY_STATUS_MAP);
+          return currentProgressMap;
+        }
+
+        const merged = { ...currentProgressMap };
+        let migratedCount = 0;
+        masterItems.forEach((item) => {
+          const legacyStatus = legacyMap[item.id];
+          const termKey = normalizeTermKey(item.term);
+          if (termKey && VALID_STATUSES.includes(legacyStatus) && !merged[termKey]) {
+            merged[termKey] = legacyStatus;
+            migratedCount += 1;
+          }
+        });
+
+        if (migratedCount > 0) {
+          writeLocalProgressMap(merged);
+        }
+        localStorage.removeItem(STORAGE_KEYS.LEGACY_STATUS_MAP);
+        return merged;
+      } catch {
+        return currentProgressMap;
+      }
+    }
+
+    /**
+     * マスタ語彙配列に端末の個人進捗（localStorage）を最優先で結合する
+     * ※個人の保存済み進捗が存在する場合は必ずそちらを採用し、未保存の語彙のみマスタ側の初期値を使用
+     * @param {Array<Object>} masterItems
+     * @returns {Array<Object>}
+     */
+    function mergeMasterWithProgress(masterItems) {
+      const progressMap = migrateLegacyStatusIfNeeded(masterItems, readLocalProgressMap());
+      return masterItems.map((item) => {
+        const savedStatus = progressMap[normalizeTermKey(item.term)];
+        const status = VALID_STATUSES.includes(savedStatus) ? savedStatus : item.status;
+        return {
+          ...item,
+          status
+        };
+      });
+    }
+
+    /**
+     * 即時表示用のマスタ（キャッシュ優先・無ければ内蔵フォールバック）を読み込む
+     * @returns {{ items: Array<Object>, rawTsv: string, sourceType: 'cache' | 'builtin', updatedAt: string | null }}
+     */
+    function loadInstantMasterSnapshot() {
+      const cached = readMasterTsvCache();
+      if (cached.tsvText) {
+        const parsedCache = parseMasterTsv(cached.tsvText);
+        if (parsedCache.length > 0) {
+          return {
+            items: mergeMasterWithProgress(parsedCache),
+            rawTsv: cached.tsvText,
+            sourceType: 'cache',
+            updatedAt: cached.updatedAt
+          };
+        }
+      }
+
+      const fallbackItems = parseMasterTsv(INITIAL_VOCAB_TSV);
+      return {
+        items: mergeMasterWithProgress(fallbackItems),
+        rawTsv: INITIAL_VOCAB_TSV,
+        sourceType: 'builtin',
+        updatedAt: null
+      };
+    }
+
+    /**
+     * 現在のマスタ（キャッシュ優先）とローカル進捗データを読み込んで結合する
+     * @returns {Promise<Array<Object>>}
+     */
+    async function loadData() {
+      const snapshot = loadInstantMasterSnapshot();
+      return snapshot.items;
+    }
+
+    /**
+     * 指定した単語・表現（term）の習熟度ステータスを保存する
+     * ※将来 GAS API 連携時は、ここでサーバー同期処理も追加する
+     * @param {string} term - 対象アイテムの単語・表現
+     * @param {'未着手' | '要復習' | '習得済'} newStatus - 新しい習熟度
+     * @returns {Promise<{ term: string, status: string }>}
+     */
+    async function saveStatus(term, newStatus) {
+      const termKey = normalizeTermKey(term);
+      if (!termKey) {
+        throw new Error('保存対象の単語・表現（term）が空です');
+      }
+      if (!VALID_STATUSES.includes(newStatus)) {
+        throw new Error(`不正なステータスです: ${newStatus}`);
+      }
+      const progressMap = readLocalProgressMap();
+      progressMap[termKey] = newStatus;
+      writeLocalProgressMap(progressMap);
+      return { term: termKey, status: newStatus };
+    }
+
+    /**
+     * インポートした進捗マップ（{ [term]: status }）を localStorage に復元保存する
+     * @param {Record<string, string>} importedProgressMap
+     * @returns {Promise<void>}
+     */
+    async function importProgressMap(importedProgressMap) {
+      writeLocalProgressMap(importedProgressMap);
+    }
+
+    /**
+     * すべての学習進捗を初期状態（未着手）にリセットする
+     * @returns {Promise<void>}
+     */
+    async function resetAllProgress() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.PROGRESS_MAP);
+        localStorage.removeItem(STORAGE_KEYS.LEGACY_STATUS_MAP);
+      } catch (err) {
+        console.warn('localStorageの削除に失敗しました:', err);
+      }
+    }
+
+    /**
+     * アプリ設定（音声速度など）を読み込む
+     */
+    function loadUserSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (!raw) return { speechRate: 1.0 };
+        const parsed = JSON.parse(raw);
+        const rate = Number(parsed?.speechRate);
+        return {
+          speechRate: [0.8, 1.0, 1.15].includes(rate) ? rate : 1.0
+        };
+      } catch {
+        return { speechRate: 1.0 };
+      }
+    }
+
+    /**
+     * アプリ設定を保存する
+     */
+    function saveUserSettings(settings) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      } catch (err) {
+        console.warn('設定の保存に失敗しました:', err);
+      }
+    }
+
+    /**
+     * 端末ローカル進捗のJSONエクスポートデータを生成する（term をキーとした習熟度マップ）
+     * @param {Array<Object>} items - 現在の語彙・習熟度一覧
+     * @returns {Object}
+     */
+    function buildProgressExportPayload(items) {
+      const progress = { ...readLocalProgressMap() };
+      items.forEach((item) => {
+        const termKey = normalizeTermKey(item.term);
+        if (termKey && item.status !== '未着手') {
+          progress[termKey] = item.status;
+        }
+      });
+
+      return {
+        app: 'Vocab Cards',
+        format: 'vocab-cards-progress',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        progress
+      };
+    }
+
+    /**
+     * インポート用JSON文字列を検証し、安全な { [term]: status } マップを抽出する
+     * 不正な形式の場合はユーザー向けの分かりやすいエラーメッセージを throw する
+     * @param {string} rawText
+     * @returns {Record<string, string>}
+     */
+    function validateAndExtractProgressJson(rawText) {
+      if (typeof rawText !== 'string' || !rawText.trim()) {
+        throw new Error('ファイルが空です。有効な進捗JSONファイルを選択してください。');
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        throw new Error('JSONの構文が不正です。破損していないJSONファイルを選択してください。');
+      }
+
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('JSONの構造が不正です（オブジェクト形式である必要があります）。');
+      }
+
+      const extracted = {};
+
+      if (parsed.progress !== undefined) {
+        if (!parsed.progress || typeof parsed.progress !== 'object' || Array.isArray(parsed.progress)) {
+          throw new Error('progress フィールドの形式が不正です（単語・表現をキーとしたオブジェクトが必要です）。');
+        }
+
+        for (const [rawKey, rawVal] of Object.entries(parsed.progress)) {
+          const termKey = normalizeTermKey(rawKey);
+          if (!termKey) {
+            throw new Error('空の単語キーが含まれているため読み込めません。');
+          }
+          if (typeof rawVal !== 'string' || !VALID_STATUSES.includes(rawVal)) {
+            throw new Error(`「${termKey}」の習熟度（${String(rawVal)}）が不正です。「未着手」「要復習」「習得済」のみ指定できます。`);
+          }
+          extracted[termKey] = rawVal;
+        }
+        return extracted;
+      }
+
+      // 旧バックアップJSON形式（items配列に { term, status } を持つ形式）との互換読み込み
+      if (Array.isArray(parsed.items)) {
+        for (let i = 0; i < parsed.items.length; i++) {
+          const entry = parsed.items[i];
+          if (!entry || typeof entry !== 'object') {
+            throw new Error(`items[${i}] の形式が不正です。`);
+          }
+          const termKey = normalizeTermKey(entry.term);
+          if (!termKey) {
+            throw new Error(`items[${i}] に単語・表現（term）がありません。`);
+          }
+          if (typeof entry.status !== 'string' || !VALID_STATUSES.includes(entry.status)) {
+            throw new Error(`「${termKey}」の習熟度（${String(entry.status)}）が不正です。`);
+          }
+          if (entry.status !== '未着手') {
+            extracted[termKey] = entry.status;
+          }
+        }
+        return extracted;
+      }
+
+      throw new Error('Vocab Cards の進捗データ（progress フィールド）が見つかりません。');
+    }
+
+    /**
+     * TSVセル用にタブ・改行を安全なスペースへ正規化する
+     */
+    function sanitizeTsvCell(value) {
+      return String(value ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+    }
+
+    /**
+     * スプレッドシート貼り付け用のTSV（タブ区切り）文字列を生成する
+     * 列構成: 単語・表現 / 品詞 / 利用シーン / 優先度 / 英訳 / 和訳 / 例文 / 習熟度 / 出典
+     * @param {Array<Object>} items
+     * @returns {string}
+     */
+    function buildExportTsv(items) {
+      const header = ['単語・表現', '品詞', '利用シーン', '優先度', '英訳', '和訳', '例文', '習熟度', '出典'];
+      const rows = items.map((item) => [
+        item.term,
+        item.pos,
+        item.scene,
+        item.priority,
+        item.enDef,
+        item.jaDef,
+        item.example,
+        item.status,
+        item.source || ''
+      ].map(sanitizeTsvCell).join('\t'));
+      return [header.join('\t'), ...rows].join('\n');
+    }
+
+    /* =========================================================================
+       3. Web Speech API 英語音声読み上げモジュール
+       ========================================================================= */
+    let activeSpeakBtn = null;
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove('is-speaking');
+        activeSpeakBtn = null;
+      }
+    }
+
+    /**
+     * 英語テキストを en-US 指定で読み上げる
+     * @param {string} text
+     * @param {HTMLElement | null} buttonEl
+     */
+    function speakEnglish(text, buttonEl = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('このブラウザは音声読み上げに対応していません');
+        return;
+      }
+
+      stopSpeech();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = appState.speechRate;
+
+      // Android Chrome等で自然な英語音声が取得できる場合は優先選択
+      const voices = window.speechSynthesis.getVoices();
+      const enUsVoice = voices.find((v) => v.lang === 'en-US')
+        || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en-us'))
+        || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (enUsVoice) {
+        utterance.voice = enUsVoice;
+      }
+
+      if (buttonEl) {
+        activeSpeakBtn = buttonEl;
+        buttonEl.classList.add('is-speaking');
+      }
+
+      const clearBtnState = () => {
+        if (buttonEl) {
+          buttonEl.classList.remove('is-speaking');
+        }
+        if (activeSpeakBtn === buttonEl) {
+          activeSpeakBtn = null;
+        }
+      };
+
+      utterance.onend = clearBtnState;
+      utterance.onerror = clearBtnState;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 音声リストの遅延読み込み対策（Chrome/Android向け）
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    /* =========================================================================
+       4. アプリケーション状態管理 & ユーティリティ
+       ========================================================================= */
+    const appState = {
+      allItems: [],
+      mode: 'flashcard', // 'flashcard' | 'quiz'
+      speechRate: 1.0,
+      master: {
+        rawTsv: '',
+        sourceType: 'builtin', // 'remote' | 'cache' | 'builtin'
+        updatedAt: null,
+        isSyncing: false,
+        lastError: ''
+      },
+      filters: {
+        category: 'すべて',
+        priority: 'すべて',
+        scene: 'すべて',
+        status: 'すべて',
+        source: 'すべて'
+      },
+      // フラッシュカード用セッション状態
+      flashcard: {
+        deckIds: [],
+        index: 0,
+        isFlipped: false,
+        isCompleted: false
+      },
+      // 4択クイズ用セッション状態
+      quiz: {
+        queueIds: [],
+        index: 0,
+        choices: [],         // { text: string, isCorrect: boolean }[]
+        selectedIndex: null, // 回答済みの選択肢インデックス
+        correctCount: 0,
+        wrongCount: 0,
+        isCompleted: false
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffleArray(array) {
+      const copied = [...array];
+      for (let i = copied.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    function getItemById(id) {
+      return appState.allItems.find((item) => item.id === id) || null;
+    }
+
+    function getFilteredItems() {
+      const { category, priority, scene, status, source } = appState.filters;
+      return appState.allItems.filter((item) => {
+        if (category !== 'すべて' && item.category !== category) return false;
+        if (priority !== 'すべて' && item.priority !== priority) return false;
+        if (scene !== 'すべて' && item.scene !== scene) return false;
+        if (status !== 'すべて' && item.status !== status) return false;
+        if (source !== 'すべて') {
+          if (source === '__NONE__') {
+            if (item.source) return false;
+          } else if (item.source !== source) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    /**
+     * 読み込んだ語彙データから出典（source）一覧を抽出し、フィルターの選択肢を動的更新する
+     */
+    function populateSourceFilterOptions() {
+      const selectEl = document.getElementById('filterSource');
+      if (!selectEl) return;
+
+      const sources = Array.from(
+        new Set(appState.allItems.map((item) => item.source).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, 'ja'));
+
+      const hasEmptySource = appState.allItems.some((item) => !item.source);
+      const validValues = new Set(['すべて', ...sources]);
+      if (hasEmptySource) validValues.add('__NONE__');
+
+      if (!validValues.has(appState.filters.source)) {
+        appState.filters.source = 'すべて';
+      }
+
+      const optionsHtml = [
+        '<option value="すべて">すべて</option>',
+        ...sources.map((src) => `<option value="${escapeHtml(src)}">${escapeHtml(src)}</option>`),
+        ...(hasEmptySource ? ['<option value="__NONE__">出典なし</option>'] : [])
+      ].join('');
+
+      selectEl.innerHTML = optionsHtml;
+      selectEl.value = appState.filters.source;
+    }
+
+    function getActiveFilterCount() {
+      return Object.values(appState.filters).filter((val) => val !== 'すべて').length;
+    }
+
+    /**
+     * トースト通知を表示
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const toastEl = document.getElementById('toast');
+      toastEl.textContent = message;
+      toastEl.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('is-visible');
+      }, 1900);
+    }
+
+    /* =========================================================================
+       5. セッション構築ロジック（フラッシュカード・4択クイズ）
+       ========================================================================= */
+    function startFlashcardSession({ shuffle = false } = {}) {
+      stopSpeech();
+      const filtered = getFilteredItems();
+      const ids = filtered.map((item) => item.id);
+      appState.flashcard = {
+        deckIds: shuffle ? shuffleArray(ids) : ids,
+        index: 0,
+        isFlipped: false,
+        isCompleted: false
+      };
+    }
+
+    /**
+     * 4択の選択肢を生成する
+     * 同じカテゴリ内の他データの和訳から重複なしで3つランダム抽出（不足時のみ他カテゴリ補完）
+     */
+    function buildQuizChoices(correctItem) {
+      const sameCategoryPool = appState.allItems.filter(
+        (item) =>
+          item.id !== correctItem.id &&
+          item.category === correctItem.category &&
+          item.jaDef !== correctItem.jaDef
+      );
+
+      const usedTexts = new Set([correctItem.jaDef]);
+      const distractors = [];
+
+      for (const candidate of shuffleArray(sameCategoryPool)) {
+        if (distractors.length >= 3) break;
+        if (!usedTexts.has(candidate.jaDef)) {
+          usedTexts.add(candidate.jaDef);
+          distractors.push({ text: candidate.jaDef, isCorrect: false });
+        }
+      }
+
+      // 同カテゴリ内の語彙が4件未満の場合のみ他カテゴリから補完
+      if (distractors.length < 3) {
+        const fallbackPool = appState.allItems.filter(
+          (item) => item.id !== correctItem.id && !usedTexts.has(item.jaDef)
+        );
+        for (const candidate of shuffleArray(fallbackPool)) {
+          if (distractors.length >= 3) break;
+          usedTexts.add(candidate.jaDef);
+          distractors.push({ text: candidate.jaDef, isCorrect: false });
+        }
+      }
+
+      return shuffleArray([
+        { text: correctItem.jaDef, isCorrect: true },
+        ...distractors
+      ]);
+    }
+
+    function startQuizSession() {
+      stopSpeech();
+      const filtered = getFilteredItems();
+      const queueIds = shuffleArray(filtered.map((item) => item.id));
+      const firstItem = queueIds.length > 0 ? getItemById(queueIds[0]) : null;
+
+      appState.quiz = {
+        queueIds,
+        index: 0,
+        choices: firstItem ? buildQuizChoices(firstItem) : [],
+        selectedIndex: null,
+        correctCount: 0,
+        wrongCount: 0,
+        isCompleted: false
+      };
+    }
+
+    function rebuildCurrentModeSession() {
+      if (appState.mode === 'flashcard') {
+        startFlashcardSession({ shuffle: false });
+      } else {
+        startQuizSession();
+      }
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. UI レンダリング
+       ========================================================================= */
+    function renderProgress() {
+      // 習熟度フィルター以外の条件（カテゴリ・優先度・シーン・出典）で絞った母集団に対して習得率を計算すると
+      // 「未着手のみ」で学習中でも習得率バーが正しく伸びて直感的になる
+      const { category, priority, scene, source } = appState.filters;
+      const scopeItems = appState.allItems.filter((item) => {
+        if (category !== 'すべて' && item.category !== category) return false;
+        if (priority !== 'すべて' && item.priority !== priority) return false;
+        if (scene !== 'すべて' && item.scene !== scene) return false;
+        if (source !== 'すべて') {
+          if (source === '__NONE__') {
+            if (item.source) return false;
+          } else if (item.source !== source) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      const total = scopeItems.length;
+      const mastered = scopeItems.filter((i) => i.status === '習得済').length;
+      const review = scopeItems.filter((i) => i.status === '要復習').length;
+
+      const masteredPct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const reviewPct = total > 0 ? Math.round((review / total) * 100) : 0;
+
+      document.getElementById('progressSummaryText').textContent =
+        `習得済 ${mastered} / ${total}（要復習 ${review}）`;
+      document.getElementById('progressPercentText').textContent = `${masteredPct}%`;
+
+      const barEl = document.getElementById('progressBar');
+      barEl.setAttribute('aria-valuenow', String(masteredPct));
+      document.getElementById('progressFillMastered').style.width = `${masteredPct}%`;
+      document.getElementById('progressFillReview').style.width = `${Math.min(reviewPct, 100 - masteredPct)}%`;
+    }
+
+    function renderFilterIndicators() {
+      const count = getActiveFilterCount();
+      const badgeEl = document.getElementById('filterCountBadge');
+      const toggleBtn = document.getElementById('filterToggleBtn');
+
+      badgeEl.textContent = String(count);
+      badgeEl.classList.toggle('hidden', count === 0);
+      toggleBtn.classList.toggle('is-active', count > 0 || document.getElementById('filterPanel').classList.contains('is-open'));
+
+      const filteredCount = getFilteredItems().length;
+      document.getElementById('filterMatchCount').textContent = `該当: ${filteredCount}件`;
+
+      const chipsEl = document.getElementById('activeFilterChips');
+      const chips = [];
+      if (appState.filters.category !== 'すべて') chips.push(appState.filters.category);
+      if (appState.filters.priority !== 'すべて') chips.push(appState.filters.priority);
+      if (appState.filters.scene !== 'すべて') chips.push(appState.filters.scene);
+      if (appState.filters.status !== 'すべて') chips.push(appState.filters.status);
+      if (appState.filters.source !== 'すべて') {
+        chips.push(appState.filters.source === '__NONE__' ? '#出典なし' : `#${appState.filters.source}`);
+      }
+
+      if (chips.length === 0) {
+        chipsEl.innerHTML = '<span class="mini-chip">全データ表示</span>';
+      } else {
+        chipsEl.innerHTML = chips
+          .map((label) => `<span class="mini-chip is-accent">${escapeHtml(label)}</span>`)
+          .join('');
+      }
+
+      // カウンター表示
+      const counterEl = document.getElementById('sessionCounter');
+      if (appState.mode === 'flashcard') {
+        const total = appState.flashcard.deckIds.length;
+        const current = total === 0 ? 0 : (appState.flashcard.isCompleted ? total : appState.flashcard.index + 1);
+        counterEl.textContent = `${current} / ${total}`;
+      } else {
+        const total = appState.quiz.queueIds.length;
+        const current = total === 0 ? 0 : (appState.quiz.isCompleted ? total : appState.quiz.index + 1);
+        counterEl.textContent = `Q ${current} / ${total}`;
+      }
+    }
+
+    function getPriorityBadgeClass(priority) {
+      if (priority === '★★★') return 'badge-priority-high';
+      if (priority === '★★☆') return 'badge-priority-mid';
+      if (priority === '★☆☆') return 'badge-priority-low';
+      return '';
+    }
+
+    function renderMetaBadges(item) {
+      const sourceBadge = item.source
+        ? `<span class="badge badge-source">#${escapeHtml(item.source)}</span>`
+        : '';
+      const priorityClass = getPriorityBadgeClass(item.priority);
+      return `
+        <div class="badge-row">
+          <span class="badge badge-category">${escapeHtml(item.category)}</span>
+          <span class="badge badge-pos">${escapeHtml(item.pos)}</span>
+          <span class="badge badge-scene">${escapeHtml(item.scene)}</span>
+          <span class="badge badge-priority ${priorityClass}">${escapeHtml(item.priority)}</span>
+          ${sourceBadge}
+        </div>
+      `;
+    }
+
+    function renderStatusBadge(status) {
+      return `<span class="badge badge-status-${escapeHtml(status)}">${escapeHtml(status)}</span>`;
+    }
+
+    function renderEmptyState() {
+      const mainEl = document.getElementById('mainStage');
+      const dockEl = document.getElementById('bottomDock');
+
+      mainEl.innerHTML = `
+        <div class="state-card">
+          <div class="state-emoji" aria-hidden="true">🔍</div>
+          <h2 class="state-title">該当するカードがありません</h2>
+          <p class="state-desc">現在の絞り込み条件に一致する語彙データが0件です。フィルター条件を変更するか解除してください。</p>
+        </div>
+      `;
+
+      dockEl.innerHTML = `
+        <div class="dock-primary-row is-single">
+          <button type="button" id="emptyResetFilterBtn" class="primary-btn btn-accent">
+            絞り込み条件をリセット
+          </button>
+        </div>
+      `;
+
+      document.getElementById('emptyResetFilterBtn').addEventListener('click', () => {
+        resetFilters();
+      });
+    }
+
+    /* --- フラッシュカード描画 --- */
+    function renderFlashcardMode() {
+      const { deckIds, index, isFlipped, isCompleted } = appState.flashcard;
+      if (deckIds.length === 0) {
+        renderEmptyState();
+        return;
+      }
+
+      const mainEl = document.getElementById('mainStage');
+      const dockEl = document.getElementById('bottomDock');
+
+      if (isCompleted) {
+        const itemsInDeck = deckIds.map(getItemById).filter(Boolean);
+        const masteredCnt = itemsInDeck.filter((i) => i.status === '習得済').length;
+        const reviewCnt = itemsInDeck.filter((i) => i.status === '要復習').length;
+        const untouchedCnt = itemsInDeck.filter((i) => i.status === '未着手').length;
+
+        mainEl.innerHTML = `
+          <div class="state-card card-face-enter">
+            <div class="state-emoji" aria-hidden="true">🎉</div>
+            <h2 class="state-title">セット完了！</h2>
+            <p class="state-desc">${itemsInDeck.length}枚のカードを一周しました。要復習カードだけを再確認することもできます。</p>
+            <div class="score-summary">
+              <div class="score-box">
+                <div class="score-value" style="color: var(--mastered);">${masteredCnt}</div>
+                <div class="score-label">習得済</div>
+              </div>
+              <div class="score-box">
+                <div class="score-value" style="color: var(--review);">${reviewCnt}</div>
+                <div class="score-label">要復習</div>
+              </div>
+              <div class="score-box">
+                <div class="score-value" style="color: var(--text-sub);">${untouchedCnt}</div>
+                <div class="score-label">未着手</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        dockEl.innerHTML = `
+          <div class="dock-primary-row">
+            <button type="button" id="restartFlashcardBtn" class="primary-btn btn-secondary">もう一周する</button>
+            <button type="button" id="shuffleFlashcardBtn" class="primary-btn btn-accent">シャッフル周回</button>
+          </div>
+        `;
+
+        document.getElementById('restartFlashcardBtn').addEventListener('click', () => {
+          startFlashcardSession({ shuffle: false });
+          renderAll();
+        });
+        document.getElementById('shuffleFlashcardBtn').addEventListener('click', () => {
+          startFlashcardSession({ shuffle: true });
+          renderAll();
+          showToast('カードをシャッフルしました');
+        });
+        return;
+      }
+
+      const item = getItemById(deckIds[index]);
+      if (!item) {
+        renderEmptyState();
+        return;
+      }
+
+      if (!isFlipped) {
+        // 表面
+        mainEl.innerHTML = `
+          <div class="flashcard-wrapper">
+            <article id="flashcardEl" class="flashcard card-face-enter" role="button" tabindex="0" aria-label="カードをめくる">
+              <div class="card-top-bar">
+                ${renderMetaBadges(item)}
+                ${renderStatusBadge(item.status)}
+              </div>
+
+              <div class="card-center-front">
+                <div class="term-display">${escapeHtml(item.term)}</div>
+                <button type="button" id="speakTermBtn" class="speak-btn" aria-label="単語の英語音声を再生">
+                  <span aria-hidden="true">🔊</span>
+                  <span>発音を聞く</span>
+                </button>
+              </div>
+
+              <div class="tap-hint">
+                <span>👆 カードをタップして意味・例文を表示</span>
+              </div>
+            </article>
+          </div>
+        `;
+      } else {
+        // 裏面
+        mainEl.innerHTML = `
+          <div class="flashcard-wrapper">
+            <article id="flashcardEl" class="flashcard is-flipped card-face-enter" role="button" tabindex="0" aria-label="カードの表に戻す">
+              <div class="card-top-bar">
+                ${renderMetaBadges(item)}
+                ${renderStatusBadge(item.status)}
+              </div>
+
+              <div class="card-back-body">
+                <div class="back-term-header">
+                  <span class="back-term-title">${escapeHtml(item.term)}</span>
+                  <button type="button" id="speakTermBackBtn" class="speak-btn speak-btn-sm" aria-label="単語の英語音声を再生">
+                    <span aria-hidden="true">🔊</span>
+                    <span>単語</span>
+                  </button>
+                </div>
+
+                <div class="meaning-box">
+                  <span class="section-kicker">和訳</span>
+                  <div class="ja-def">${escapeHtml(item.jaDef)}</div>
+                  <span class="section-kicker" style="margin-top: 6px;">English Definition</span>
+                  <p class="en-def">${escapeHtml(item.enDef)}</p>
+                </div>
+
+                <div class="example-box">
+                  <div class="example-header">
+                    <span class="section-kicker">例文</span>
+                    <button type="button" id="speakExampleBtn" class="speak-btn speak-btn-sm" aria-label="例文の英語音声を再生">
+                      <span aria-hidden="true">🔊</span>
+                      <span>例文を再生</span>
+                    </button>
+                  </div>
+                  <p class="example-text">${escapeHtml(item.example)}</p>
+                </div>
+              </div>
+
+              <div class="tap-hint">
+                <span>👆 タップで表に戻す</span>
+              </div>
+            </article>
+          </div>
+        `;
+      }
+
+      // 下部固定アクションバー（片手操作）
+      dockEl.innerHTML = `
+        <div class="dock-sub-nav">
+          <button type="button" id="prevCardBtn" class="sub-action-btn" ${index === 0 ? 'disabled' : ''}>← 前へ</button>
+          <button type="button" id="flipCardBtn" class="sub-action-btn is-accent">${isFlipped ? '表に戻す' : '答えを見る'}</button>
+          <button type="button" id="nextCardBtn" class="sub-action-btn">${index >= deckIds.length - 1 ? '完了 →' : '次へ →'}</button>
+        </div>
+        <div class="dock-primary-row">
+          <button type="button" id="markReviewBtn" class="primary-btn btn-review">
+            <span aria-hidden="true">↺</span>
+            <span>要復習</span>
+          </button>
+          <button type="button" id="markMasteredBtn" class="primary-btn btn-mastered">
+            <span aria-hidden="true">✓</span>
+            <span>習得済</span>
+          </button>
+        </div>
+      `;
+
+      // カード内イベント設定
+      const cardEl = document.getElementById('flashcardEl');
+      const toggleFlip = () => {
+        appState.flashcard.isFlipped = !appState.flashcard.isFlipped;
+        renderFlashcardMode();
+      };
+      cardEl.addEventListener('click', toggleFlip);
+      cardEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlip();
+        }
+      });
+
+      const speakTermBtn = document.getElementById('speakTermBtn') || document.getElementById('speakTermBackBtn');
+      if (speakTermBtn) {
+        speakTermBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakEnglish(item.term, speakTermBtn);
+        });
+      }
+
+      const speakExampleBtn = document.getElementById('speakExampleBtn');
+      if (speakExampleBtn) {
+        speakExampleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakEnglish(item.example, speakExampleBtn);
+        });
+      }
+
+      // 下部アクションイベント設定
+      document.getElementById('prevCardBtn').addEventListener('click', () => {
+        if (appState.flashcard.index > 0) {
+          stopSpeech();
+          appState.flashcard.index -= 1;
+          appState.flashcard.isFlipped = false;
+          renderAll();
+        }
+      });
+
+      document.getElementById('flipCardBtn').addEventListener('click', toggleFlip);
+
+      document.getElementById('nextCardBtn').addEventListener('click', () => {
+        advanceFlashcard();
+      });
+
+      document.getElementById('markReviewBtn').addEventListener('click', async () => {
+        await handleStatusUpdate(item.id, '要復習', { autoAdvance: true });
+      });
+
+      document.getElementById('markMasteredBtn').addEventListener('click', async () => {
+        await handleStatusUpdate(item.id, '習得済', { autoAdvance: true });
+      });
+    }
+
+    function advanceFlashcard() {
+      stopSpeech();
+      if (appState.flashcard.index < appState.flashcard.deckIds.length - 1) {
+        appState.flashcard.index += 1;
+        appState.flashcard.isFlipped = false;
+      } else {
+        appState.flashcard.isCompleted = true;
+      }
+      renderAll();
+    }
+
+    /* --- 4択クイズ描画 --- */
+    function renderQuizMode() {
+      const { queueIds, index, choices, selectedIndex, correctCount, wrongCount, isCompleted } = appState.quiz;
+      if (queueIds.length === 0) {
+        renderEmptyState();
+        return;
+      }
+
+      const mainEl = document.getElementById('mainStage');
+      const dockEl = document.getElementById('bottomDock');
+
+      if (isCompleted) {
+        const total = queueIds.length;
+        const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+        mainEl.innerHTML = `
+          <div class="state-card card-face-enter">
+            <div class="state-emoji" aria-hidden="true">${accuracy >= 80 ? '🏆' : '💪'}</div>
+            <h2 class="state-title">クイズ結果: ${accuracy}%</h2>
+            <p class="state-desc">${total}問中 ${correctCount}問 正解しました。</p>
+            <div class="score-summary">
+              <div class="score-box">
+                <div class="score-value" style="color: var(--mastered);">${correctCount}</div>
+                <div class="score-label">正解</div>
+              </div>
+              <div class="score-box">
+                <div class="score-value" style="color: var(--danger);">${wrongCount}</div>
+                <div class="score-label">不正解</div>
+              </div>
+              <div class="score-box">
+                <div class="score-value" style="color: var(--accent);">${total}</div>
+                <div class="score-label">出題数</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        dockEl.innerHTML = `
+          <div class="dock-primary-row is-single">
+            <button type="button" id="retryQuizBtn" class="primary-btn btn-accent">
+              もう一度挑戦する
+            </button>
+          </div>
+        `;
+
+        document.getElementById('retryQuizBtn').addEventListener('click', () => {
+          startQuizSession();
+          renderAll();
+        });
+        return;
+      }
+
+      const item = getItemById(queueIds[index]);
+      if (!item) {
+        renderEmptyState();
+        return;
+      }
+
+      const isAnswered = selectedIndex !== null;
+      const isCorrectSelected = isAnswered && choices[selectedIndex]?.isCorrect;
+      const keyLabels = ['A', 'B', 'C', 'D'];
+
+      const choicesHtml = choices.map((choice, idx) => {
+        let stateClass = '';
+        if (isAnswered) {
+          if (choice.isCorrect) {
+            stateClass = 'is-correct';
+          } else if (idx === selectedIndex) {
+            stateClass = 'is-wrong';
+          } else {
+            stateClass = 'is-dimmed';
+          }
+        }
+        return `
+          <button type="button" class="choice-btn ${stateClass}" data-choice-index="${idx}" ${isAnswered ? 'disabled' : ''}>
+            <span class="choice-key">${keyLabels[idx] || idx + 1}</span>
+            <span>${escapeHtml(choice.text)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const feedbackHtml = isAnswered ? `
+        <section class="quiz-feedback ${isCorrectSelected ? 'is-correct' : 'is-wrong'}" aria-live="polite">
+          <div class="feedback-banner ${isCorrectSelected ? 'is-correct' : 'is-wrong'}">
+            <span>${isCorrectSelected ? '✓ 正解！' : '✕ 不正解'}</span>
+            ${renderStatusBadge(item.status)}
+          </div>
+          <div>
+            <div class="section-kicker">English Definition</div>
+            <p class="en-def" style="margin-top: 2px;">${escapeHtml(item.enDef)}</p>
+          </div>
+          <div>
+            <div class="example-header" style="margin-bottom: 4px;">
+              <span class="section-kicker">例文</span>
+              <button type="button" id="quizSpeakExampleBtn" class="speak-btn speak-btn-sm">
+                <span aria-hidden="true">🔊</span>
+                <span>例文を再生</span>
+              </button>
+            </div>
+            <p class="example-text">${escapeHtml(item.example)}</p>
+          </div>
+          <div class="quick-status-row">
+            <button type="button" id="quizMarkReviewBtn" class="quick-status-btn is-review ${item.status === '要復習' ? 'is-selected' : ''}">
+              ↺ 要復習にする
+            </button>
+            <button type="button" id="quizMarkMasteredBtn" class="quick-status-btn is-mastered ${item.status === '習得済' ? 'is-selected' : ''}">
+              ✓ 習得済にする
+            </button>
+          </div>
+        </section>
+      ` : '';
+
+      mainEl.innerHTML = `
+        <div class="quiz-container">
+          <div class="quiz-prompt-card">
+            <div class="card-top-bar">
+              ${renderMetaBadges(item)}
+              ${renderStatusBadge(item.status)}
+            </div>
+            <div class="quiz-term-row">
+              <div class="quiz-term">${escapeHtml(item.term)}</div>
+              <button type="button" id="quizSpeakTermBtn" class="speak-btn speak-btn-sm" aria-label="単語の英語音声を再生">
+                <span aria-hidden="true">🔊</span>
+                <span>発音</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="quiz-choices" role="group" aria-label="4択の選択肢">
+            ${choicesHtml}
+          </div>
+
+          ${feedbackHtml}
+        </div>
+      `;
+
+      // 下部固定バー（クイズモード）
+      if (isAnswered) {
+        const isLast = index >= queueIds.length - 1;
+        dockEl.innerHTML = `
+          <div class="dock-primary-row is-single">
+            <button type="button" id="quizNextBtn" class="primary-btn btn-accent">
+              ${isLast ? '結果を見る' : '次の問題へ →'}
+            </button>
+          </div>
+        `;
+        document.getElementById('quizNextBtn').addEventListener('click', advanceQuiz);
+      } else {
+        dockEl.innerHTML = `
+          <div class="dock-primary-row is-single">
+            <button type="button" class="primary-btn btn-secondary" disabled>
+              正しい和訳をタップしてください
+            </button>
+          </div>
+        `;
+      }
+
+      // クイズ内イベント設定
+      const quizSpeakTermBtn = document.getElementById('quizSpeakTermBtn');
+      quizSpeakTermBtn.addEventListener('click', () => {
+        speakEnglish(item.term, quizSpeakTermBtn);
+      });
+
+      mainEl.querySelectorAll('.choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (appState.quiz.selectedIndex !== null) return;
+          const idx = Number(btn.dataset.choiceIndex);
+          appState.quiz.selectedIndex = idx;
+          if (appState.quiz.choices[idx]?.isCorrect) {
+            appState.quiz.correctCount += 1;
+          } else {
+            appState.quiz.wrongCount += 1;
+          }
+          renderQuizMode();
+          // 解説パネルが見えるように軽くスクロール
+          requestAnimationFrame(() => {
+            mainEl.scrollTo({ top: mainEl.scrollHeight, behavior: 'smooth' });
+          });
+        });
+      });
+
+      if (isAnswered) {
+        const quizSpeakExampleBtn = document.getElementById('quizSpeakExampleBtn');
+        quizSpeakExampleBtn.addEventListener('click', () => {
+          speakEnglish(item.example, quizSpeakExampleBtn);
+        });
+
+        document.getElementById('quizMarkReviewBtn').addEventListener('click', async () => {
+          await handleStatusUpdate(item.id, '要復習', { autoAdvance: false });
+        });
+
+        document.getElementById('quizMarkMasteredBtn').addEventListener('click', async () => {
+          await handleStatusUpdate(item.id, '習得済', { autoAdvance: false });
+        });
+      }
+    }
+
+    function advanceQuiz() {
+      stopSpeech();
+      if (appState.quiz.index < appState.quiz.queueIds.length - 1) {
+        appState.quiz.index += 1;
+        const nextItem = getItemById(appState.quiz.queueIds[appState.quiz.index]);
+        appState.quiz.choices = nextItem ? buildQuizChoices(nextItem) : [];
+        appState.quiz.selectedIndex = null;
+      } else {
+        appState.quiz.isCompleted = true;
+      }
+      renderAll();
+      document.getElementById('mainStage').scrollTop = 0;
+    }
+
+    /* --- ステータス更新ハンドラ（データ層呼び出し） --- */
+    async function handleStatusUpdate(id, newStatus, { autoAdvance = false } = {}) {
+      try {
+        const target = getItemById(id);
+        if (!target) {
+          throw new Error('対象のカードが見つかりませんでした');
+        }
+        await saveStatus(target.term, newStatus);
+        target.status = newStatus;
+        showToast(`「${newStatus}」に保存しました`);
+
+        if (autoAdvance && appState.mode === 'flashcard') {
+          advanceFlashcard();
+        } else {
+          renderAll();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('ステータスの保存に失敗しました');
+      }
+    }
+
+    /* --- エクスポート／インポート実行ハンドラ --- */
+    let exportFeedbackTimer = null;
+    function showExportFeedback(message, type = 'success') {
+      const el = document.getElementById('exportFeedback');
+      if (!el) return;
+      el.textContent = message;
+      el.className = `export-feedback ${type === 'error' ? 'is-error' : 'is-success'}`;
+      clearTimeout(exportFeedbackTimer);
+      exportFeedbackTimer = setTimeout(() => {
+        el.className = 'export-feedback';
+        el.textContent = '';
+      }, 6000);
+    }
+
+    function clearExportFeedback() {
+      const el = document.getElementById('exportFeedback');
+      if (!el) return;
+      clearTimeout(exportFeedbackTimer);
+      el.className = 'export-feedback';
+      el.textContent = '';
+    }
+
+    function formatFileTimestamp(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}`;
+    }
+
+    function handleExportJson() {
+      try {
+        const payload = buildProgressExportPayload(appState.allItems);
+        const savedCount = Object.keys(payload.progress).length;
+        const jsonText = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const fileName = `vocab-cards-progress-${formatFileTimestamp()}.json`;
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        const msg = `進捗JSONを保存しました（記録件数: ${savedCount}件）`;
+        showExportFeedback(`✓ ${msg}`, 'success');
+        showToast(msg);
+      } catch (err) {
+        console.error('JSONエクスポートに失敗しました:', err);
+        const msg = '進捗JSONの保存に失敗しました';
+        showExportFeedback(`✕ ${msg}`, 'error');
+        showToast(msg);
+      }
+    }
+
+    async function handleImportJsonFile(file) {
+      if (!file) return;
+      try {
+        const rawText = await file.text();
+        const extractedMap = validateAndExtractProgressJson(rawText);
+        const totalImported = Object.keys(extractedMap).length;
+
+        // 現在のマスタに存在する term の一致件数を集計
+        const masterTermSet = new Set(appState.allItems.map((item) => normalizeTermKey(item.term)));
+        const matchedCount = Object.keys(extractedMap).filter((termKey) => masterTermSet.has(termKey)).length;
+
+        await importProgressMap(extractedMap);
+        appState.allItems = await loadData();
+        rebuildCurrentModeSession();
+        renderSettingsModal();
+
+        const msg = totalImported === 0
+          ? '進捗JSONを読み込みました（進捗0件・すべて未着手として反映）'
+          : (matchedCount === totalImported
+            ? `進捗JSONを復元しました（${matchedCount}件を反映）`
+            : `進捗JSONを復元しました（全${totalImported}件中 ${matchedCount}件を現在の単語帳へ反映）`);
+
+        showExportFeedback(`✓ ${msg}`, 'success');
+        showToast(`進捗JSONを復元しました（${matchedCount}件反映）`);
+      } catch (err) {
+        console.error('JSONインポートに失敗しました:', err);
+        const detail = err instanceof Error ? err.message : '進捗JSONの読み込みに失敗しました。';
+        showExportFeedback(`✕ ${detail}`, 'error');
+        showToast('進捗JSONの読み込みに失敗しました');
+      }
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch (err) {
+          console.warn('Clipboard APIでのコピーに失敗したためフォールバックします:', err);
+        }
+      }
+
+      // 非HTTPS環境や一部モバイルブラウザ向けフォールバック
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+
+      const ok = document.execCommand('copy');
+      textarea.remove();
+      if (!ok) {
+        throw new Error('クリップボードへのコピーが拒否されました');
+      }
+    }
+
+    async function handleExportTsv() {
+      try {
+        const tsvText = buildExportTsv(appState.allItems);
+        await copyTextToClipboard(tsvText);
+        const msg = `TSV形式で${appState.allItems.length}件をコピーしました（スプレッドシートに貼り付け可能）`;
+        showExportFeedback(`✓ ${msg}`, 'success');
+        showToast('TSV形式でクリップボードにコピーしました');
+      } catch (err) {
+        console.error('TSVコピーに失敗しました:', err);
+        const msg = 'クリップボードへのコピーに失敗しました';
+        showExportFeedback(`✕ ${msg}`, 'error');
+        showToast(msg);
+      }
+    }
+
+    /* --- マスタデータ同期ハンドラ（キャッシュ優先＋バックグラウンド／手動更新） --- */
+    let syncFeedbackTimer = null;
+    function showSyncFeedback(message, type = 'success') {
+      const el = document.getElementById('syncFeedback');
+      if (!el) return;
+      el.textContent = message;
+      el.className = `export-feedback ${type === 'error' ? 'is-error' : 'is-success'}`;
+      clearTimeout(syncFeedbackTimer);
+      syncFeedbackTimer = setTimeout(() => {
+        el.className = 'export-feedback';
+        el.textContent = '';
+      }, 6000);
+    }
+
+    function clearSyncFeedback() {
+      const el = document.getElementById('syncFeedback');
+      if (!el) return;
+      clearTimeout(syncFeedbackTimer);
+      el.className = 'export-feedback';
+      el.textContent = '';
+    }
+
+    function formatDisplayDateTime(isoString) {
+      if (!isoString) return '未同期';
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return '未同期';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    /**
+     * 新しいマスタ語彙配列をUI状態に反映する（学習中の位置を極力維持・個人進捗は保護）
+     */
+    function applyUpdatedMasterItems(newItems, { preservePosition = true } = {}) {
+      const prevFlashcardItem = appState.flashcard.deckIds.length > 0 && !appState.flashcard.isCompleted
+        ? getItemById(appState.flashcard.deckIds[appState.flashcard.index])
+        : null;
+      const wasUntouchedStart = appState.mode === 'flashcard'
+        ? (appState.flashcard.index === 0 && !appState.flashcard.isFlipped && !appState.flashcard.isCompleted)
+        : (appState.quiz.index === 0 && appState.quiz.selectedIndex === null && !appState.quiz.isCompleted);
+
+      const prevQuizItem = appState.quiz.queueIds.length > 0 && !appState.quiz.isCompleted
+        ? getItemById(appState.quiz.queueIds[appState.quiz.index])
+        : null;
+      const prevQuizAnswered = appState.quiz.selectedIndex !== null;
+
+      appState.allItems = newItems;
+      populateSourceFilterOptions();
+
+      if (!preservePosition || wasUntouchedStart) {
+        rebuildCurrentModeSession();
+        return;
+      }
+
+      if (appState.mode === 'flashcard') {
+        const filtered = getFilteredItems();
+        const newDeckIds = filtered.map((item) => item.id);
+        const prevTerm = prevFlashcardItem ? normalizeTermKey(prevFlashcardItem.term) : null;
+        const matchedIdx = prevTerm
+          ? newDeckIds.findIndex((id) => normalizeTermKey(getItemById(id)?.term) === prevTerm)
+          : -1;
+
+        if (matchedIdx >= 0) {
+          appState.flashcard.deckIds = newDeckIds;
+          appState.flashcard.index = matchedIdx;
+          renderAll();
+        } else {
+          startFlashcardSession({ shuffle: false });
+          renderAll();
+        }
+      } else {
+        // クイズ回答中であれば現在の問題を崩さず進捗バーとフィルター件数だけ更新
+        if (prevQuizItem && prevQuizAnswered) {
+          renderProgress();
+          renderFilterIndicators();
+        } else {
+          startQuizSession();
+          renderAll();
+        }
+      }
+    }
+
+    /**
+     * 公開TSV URLからマスタを取得してキャッシュ・画面を更新する
+     * ※個人の学習進捗（PROGRESS_MAP）は一切上書き・消去しません
+     * @param {{ manual?: boolean }} options
+     */
+    async function syncMasterFromRemote({ manual = false } = {}) {
+      if (appState.master.isSyncing) return;
+      appState.master.isSyncing = true;
+      appState.master.lastError = '';
+      renderSettingsModal();
+
+      try {
+        const remoteTsv = await fetchRemoteMasterTsv();
+        const parsedMaster = parseMasterTsv(remoteTsv);
+        if (parsedMaster.length === 0) {
+          throw new Error('有効な語彙データが見つかりませんでした');
+        }
+
+        const updatedAt = writeMasterTsvCache(remoteTsv, parsedMaster.length);
+        const hasChanged = remoteTsv !== appState.master.rawTsv || appState.master.sourceType !== 'remote';
+
+        appState.master.rawTsv = remoteTsv;
+        appState.master.sourceType = 'remote';
+        appState.master.updatedAt = updatedAt;
+
+        const mergedItems = mergeMasterWithProgress(parsedMaster);
+
+        if (manual) {
+          applyUpdatedMasterItems(mergedItems, { preservePosition: false });
+          const msg = `マスタを最新に更新しました（全${mergedItems.length}件）`;
+          showSyncFeedback(`✓ ${msg}`, 'success');
+          showToast(msg);
+        } else if (hasChanged) {
+          const prevCount = appState.allItems.length;
+          applyUpdatedMasterItems(mergedItems, { preservePosition: true });
+          if (prevCount !== mergedItems.length) {
+            showToast(`最新マスタを反映しました（全${mergedItems.length}件）`);
+          }
+        }
+      } catch (err) {
+        console.warn('マスタTSVの同期に失敗しました:', err);
+        appState.master.lastError = err instanceof Error ? err.message : '通信エラー';
+        if (manual) {
+          const fallbackLabel = appState.master.sourceType === 'builtin' ? '内蔵データ' : 'キャッシュデータ';
+          const msg = `マスタの取得に失敗しました（オフラインまたは通信エラー）。${fallbackLabel}でそのまま学習できます。`;
+          showSyncFeedback(`✕ ${msg}`, 'error');
+          showToast('マスタの更新に失敗しました（キャッシュで継続）');
+        }
+      } finally {
+        appState.master.isSyncing = false;
+        renderSettingsModal();
+      }
+    }
+
+    /* --- 設定モーダル描画 --- */
+    function renderSettingsModal() {
+      const total = appState.allItems.length;
+      const mastered = appState.allItems.filter((i) => i.status === '習得済').length;
+      const review = appState.allItems.filter((i) => i.status === '要復習').length;
+      const untouched = total - mastered - review;
+
+      document.getElementById('overallStatsGrid').innerHTML = `
+        <div class="score-box">
+          <div class="score-value" style="color: var(--mastered);">${mastered}</div>
+          <div class="score-label">習得済</div>
+        </div>
+        <div class="score-box">
+          <div class="score-value" style="color: var(--review);">${review}</div>
+          <div class="score-label">要復習</div>
+        </div>
+        <div class="score-box">
+          <div class="score-value" style="color: var(--text-sub);">${untouched}</div>
+          <div class="score-label">未着手</div>
+        </div>
+      `;
+
+      const syncMetaEl = document.getElementById('masterSyncMeta');
+      const syncBtnEl = document.getElementById('syncMasterBtn');
+      if (syncMetaEl) {
+        const sourceLabelMap = {
+          remote: 'Googleスプレッドシート（同期済）',
+          cache: '端末キャッシュ（バックグラウンド同期対応）',
+          builtin: '内蔵フォールバックデータ'
+        };
+        const sourceLabel = sourceLabelMap[appState.master.sourceType] || 'ローカルデータ';
+        const statusNote = appState.master.isSyncing
+          ? '最新マスタを確認中...'
+          : (appState.master.lastError ? 'オフライン／取得失敗（既存データで動作中）' : `最終同期: ${formatDisplayDateTime(appState.master.updatedAt)}`);
+        syncMetaEl.innerHTML = `
+          <div>読み込み元: <strong>${escapeHtml(sourceLabel)}</strong>（全${total}件）</div>
+          <div>${escapeHtml(statusNote)}</div>
+        `;
+      }
+      if (syncBtnEl) {
+        syncBtnEl.disabled = appState.master.isSyncing;
+        syncBtnEl.innerHTML = appState.master.isSyncing
+          ? '<span aria-hidden="true">⏳</span><span>同期中...</span>'
+          : '<span aria-hidden="true">↻</span><span>マスタを最新に更新</span>';
+      }
+
+      document.querySelectorAll('#speechRateButtons .rate-btn').forEach((btn) => {
+        const rate = Number(btn.dataset.rate);
+        btn.classList.toggle('is-active', rate === appState.speechRate);
+      });
+    }
+
+    function renderAll() {
+      renderProgress();
+      renderFilterIndicators();
+      if (appState.mode === 'flashcard') {
+        renderFlashcardMode();
+      } else {
+        renderQuizMode();
+      }
+    }
+
+    /* =========================================================================
+       7. イベントバインディング & 初期化
+       ========================================================================= */
+    function resetFilters() {
+      appState.filters = {
+        category: 'すべて',
+        priority: 'すべて',
+        scene: 'すべて',
+        status: 'すべて',
+        source: 'すべて'
+      };
+      document.getElementById('filterCategory').value = 'すべて';
+      document.getElementById('filterPriority').value = 'すべて';
+      document.getElementById('filterScene').value = 'すべて';
+      document.getElementById('filterStatus').value = 'すべて';
+      document.getElementById('filterSource').value = 'すべて';
+      rebuildCurrentModeSession();
+      showToast('絞り込み条件を解除しました');
+    }
+
+    function bindStaticEvents() {
+      // モード切替
+      const tabFlashcard = document.getElementById('tabFlashcard');
+      const tabQuiz = document.getElementById('tabQuiz');
+
+      tabFlashcard.addEventListener('click', () => {
+        if (appState.mode === 'flashcard') return;
+        appState.mode = 'flashcard';
+        tabFlashcard.classList.add('is-active');
+        tabFlashcard.setAttribute('aria-selected', 'true');
+        tabQuiz.classList.remove('is-active');
+        tabQuiz.setAttribute('aria-selected', 'false');
+        startFlashcardSession({ shuffle: false });
+        renderAll();
+      });
+
+      tabQuiz.addEventListener('click', () => {
+        if (appState.mode === 'quiz') return;
+        appState.mode = 'quiz';
+        tabQuiz.classList.add('is-active');
+        tabQuiz.setAttribute('aria-selected', 'true');
+        tabFlashcard.classList.remove('is-active');
+        tabFlashcard.setAttribute('aria-selected', 'false');
+        startQuizSession();
+        renderAll();
+      });
+
+      // フィルターパネル開閉
+      const filterToggleBtn = document.getElementById('filterToggleBtn');
+      const filterPanel = document.getElementById('filterPanel');
+      filterToggleBtn.addEventListener('click', () => {
+        const isOpen = filterPanel.classList.toggle('is-open');
+        filterToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        renderFilterIndicators();
+      });
+
+      // フィルター条件変更
+      const filterBindings = [
+        ['filterCategory', 'category'],
+        ['filterPriority', 'priority'],
+        ['filterScene', 'scene'],
+        ['filterStatus', 'status'],
+        ['filterSource', 'source']
+      ];
+      filterBindings.forEach(([elId, key]) => {
+        document.getElementById(elId).addEventListener('change', (e) => {
+          appState.filters[key] = e.target.value;
+          rebuildCurrentModeSession();
+        });
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+
+      // 設定モーダル開閉
+      const settingsModal = document.getElementById('settingsModal');
+      const resetConfirmBox = document.getElementById('resetConfirmBox');
+
+      const closeSettings = () => {
+        settingsModal.classList.remove('is-open');
+        resetConfirmBox.classList.remove('is-open');
+        clearExportFeedback();
+        clearSyncFeedback();
+      };
+
+      document.getElementById('settingsOpenBtn').addEventListener('click', () => {
+        renderSettingsModal();
+        clearExportFeedback();
+        clearSyncFeedback();
+        settingsModal.classList.add('is-open');
+      });
+
+      document.getElementById('settingsCloseBtn').addEventListener('click', closeSettings);
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettings();
+      });
+
+      // マスタ手動同期ボタン
+      document.getElementById('syncMasterBtn').addEventListener('click', () => {
+        syncMasterFromRemote({ manual: true });
+      });
+
+      // エクスポート／インポートボタン
+      document.getElementById('exportJsonBtn').addEventListener('click', handleExportJson);
+      document.getElementById('exportTsvBtn').addEventListener('click', handleExportTsv);
+
+      const importJsonInput = document.getElementById('importJsonInput');
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        importJsonInput.value = '';
+        importJsonInput.click();
+      });
+      importJsonInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        await handleImportJsonFile(file);
+        importJsonInput.value = '';
+      });
+
+      // 音声速度切替
+      document.getElementById('speechRateButtons').addEventListener('click', (e) => {
+        const btn = e.target.closest('.rate-btn');
+        if (!btn) return;
+        appState.speechRate = Number(btn.dataset.rate);
+        saveUserSettings({ speechRate: appState.speechRate });
+        renderSettingsModal();
+        showToast(`読み上げ速度を ${appState.speechRate}x に設定しました`);
+      });
+
+      // 進捗リセット（2段階確認）
+      document.getElementById('openResetConfirmBtn').addEventListener('click', () => {
+        resetConfirmBox.classList.add('is-open');
+      });
+
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetConfirmBox.classList.remove('is-open');
+      });
+
+      document.getElementById('execResetBtn').addEventListener('click', async () => {
+        await resetAllProgress();
+        appState.allItems = await loadData();
+        populateSourceFilterOptions();
+        closeSettings();
+        rebuildCurrentModeSession();
+        showToast('学習進捗をすべてリセットしました');
+      });
+    }
+
+    async function init() {
+      const userSettings = loadUserSettings();
+      appState.speechRate = userSettings.speechRate;
+
+      // 1. キャッシュ優先（無ければ内蔵フォールバック）で待ち時間ゼロで即表示
+      const snapshot = loadInstantMasterSnapshot();
+      appState.allItems = snapshot.items;
+      appState.master.rawTsv = snapshot.rawTsv;
+      appState.master.sourceType = snapshot.sourceType;
+      appState.master.updatedAt = snapshot.updatedAt;
+
+      populateSourceFilterOptions();
+      bindStaticEvents();
+      startFlashcardSession({ shuffle: false });
+      renderAll();
+
+      // 2. 裏側でGoogleスプレッドシート公開TSVから最新マスタをバックグラウンド同期
+      syncMasterFromRemote({ manual: false });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
