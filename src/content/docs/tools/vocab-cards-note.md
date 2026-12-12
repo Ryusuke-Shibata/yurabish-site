@@ -1,6 +1,8 @@
 ---
 title: 英語学習カード＆クイズ　制作小話
 description: フラッシュカードと4択クイズを提供するWEBツールの開発メモと小話です。
+sidebar:
+  hidden: true
 ---
 
 どうも、Bindです。

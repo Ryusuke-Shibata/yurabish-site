@@ -8,7 +8,7 @@ description: フラッシュカードと4択クイズを提供するWEBツール
 
 ## アプリ本体
 
-<iframe src="/tools/vocab-cards-app/index.html" style="width: 100%; height: 420px; border: none; border-radius: 12px; overflow: hidden;" title="英語学習カード＆クイズ"></iframe>
+<iframe src="/tools/vocab-cards-app/index.html" style="width: 100%; height: 840px; border: none; border-radius: 12px; overflow: hidden;" title="英語学習カード＆クイズ"></iframe>
 
 [全画面でアプリを開く](/tools/vocab-cards-app/index.html)
 
