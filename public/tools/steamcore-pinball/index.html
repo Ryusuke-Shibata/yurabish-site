@@ -709,12 +709,13 @@
 
       // パフォーマンス保護用オブジェクト上限キャップ
       const MAX_BALLS = 8;
+      const MAX_CLONE_BALLS = 14;
       const MAX_PARTICLES = 170;
       const MAX_DEBRIS = 44;
       const MAX_TEXTS = 34;
       const MAX_GEMS = 60;
       const MAX_ARCS = 24;
-      const MAX_BULLETS = 28;
+      const MAX_BULLETS = 48;
       const MAX_RINGS = 24;
 
       const SAVE_KEY = "steamcore_pinball_save_v1";
@@ -1096,7 +1097,7 @@
           icon: "🔨",
           maxLv: 6,
           desc: (nextLv) =>
-            `ボール巨大化＆基礎威力 +${28 + nextLv * 6}%、命中した敵を上方へ押し戻す`,
+            `ボール巨大化＆基礎威力 +${28 + nextLv * 6}%、敵を押し戻す（デッドライン付近はノックバック2倍！）`,
         },
         {
           id: "bumper",
@@ -1105,8 +1106,8 @@
           maxLv: 5,
           desc: (nextLv) =>
             nextLv <= 4
-              ? `盤面中央に高反発の真鍮バンパーを増設（計${nextLv}基・反発時に衝撃波）`
-              : `全バンパーをエーテル過給（衝撃波範囲＆ダメージ大幅強化）`,
+              ? `盤面中央に真鍮バンパー増設（計${nextLv}基・命中時に衝撃波＋3方向蒸気弾＋経験値ドロップ）`
+              : `全バンパー過給（衝撃波・3方向蒸気弾・経験値ドロップをさらに強化！）`,
         },
         {
           id: "overclock",
@@ -1132,6 +1133,38 @@
           desc: (nextLv) =>
             `フリッパー作動ごとに真鍮蒸気弾を${nextLv + 1}発自動連射！`,
         },
+        {
+          id: "prism",
+          name: "プリズム・スプリッター",
+          icon: "💎",
+          maxLv: 5,
+          desc: (nextLv) =>
+            `盤面にエーテル鏡を設置（計${Math.min(3, nextLv)}基）。ボール通過で残像ミニボールに${nextLv >= 3 ? 3 : 2}分裂！`,
+        },
+        {
+          id: "grinder",
+          name: "ギア・グラインダー",
+          icon: "🪚",
+          maxLv: 5,
+          desc: (nextLv) =>
+            `フリッパーが回転ノコギリ＆帯電化！迫る敵を直接粉砕＆打ち返した玉に炎上・電撃付与（Lv.${nextLv}）`,
+        },
+        {
+          id: "autovalve",
+          name: "オート・バルブ",
+          icon: "🌋",
+          maxLv: 5,
+          desc: (nextLv) =>
+            `5秒ごとに蒸気ショットガン${Math.min(12, 7 + nextLv)}発を一斉発射！（テスラ・ボイラー爆発が連鎖）`,
+        },
+        {
+          id: "overflow",
+          name: "エーテル・オーバーフロー",
+          icon: "🌟",
+          maxLv: 5,
+          desc: (nextLv) =>
+            `20コンボごとに全体衝撃波＋${(4.2 + nextLv * 0.9).toFixed(1)}秒フィーバー（全ボール加速＆巨大化）！`,
+        },
       ];
 
       // ============================================================
@@ -1152,6 +1185,13 @@
         { x: 132, y: 376, r: 20 },
         { x: 318, y: 376, r: 20 },
         { x: 225, y: 534, r: 19 },
+      ];
+
+      // 盤面プリズム（エーテル鏡）の配置候補（最大3基）
+      const PRISM_SLOTS = [
+        { x: 225, y: 316, r: 22 },
+        { x: 112, y: 472, r: 20 },
+        { x: 338, y: 472, r: 20 },
       ];
 
       // ============================================================
@@ -1176,11 +1216,19 @@
         launchTimer: 0,
 
         waveTimer: 0,
-        descentSpeed: 10.5,          // 敵の降下速度（px/s）
+        descentSpeed: 7.2,           // 敵の降下速度（px/s）
         shake: 0,
         flashAlpha: 0,
         dangerPulse: 0,
         time: 0,
+
+        // 新スキル用タイマー＆状態
+        valveTimer: 0,               // オート・バルブ5秒タイマー
+        feverTimer: 0,               // エーテル・オーバーフロー フィーバー残り時間
+        feverMax: 1,
+        lastOverflowMilestone: 0,    // 最後に発動した20の倍数コンボ
+        overflowPending: 0,          // 安全な非再帰発動キュー
+        grinderHitCooldown: new Map(), // ギア・グラインダーの敵別ヒット間隔
 
         // フリッパー & 台座状態
         carriageX: 0,                // -CARRIAGE_MAX_SHIFT .. +CARRIAGE_MAX_SHIFT
@@ -1195,6 +1243,7 @@
         balls: [],
         enemies: [],
         bumpers: [],
+        prisms: [],
         gems: [],
         particles: [],
         debris: [],
@@ -1425,21 +1474,30 @@
       // ============================================================
       // ボール生成＆オーバーロード合体システム
       // ============================================================
-      function getBallBaseRadius(tier) {
+      function getBallBaseRadius(tier, isClone = false) {
         const pistonLv = skillLv("piston");
-        return Math.min(20, 9.5 + pistonLv * 1.45 + tier * 2.4);
+        const base = Math.min(20, 9.5 + pistonLv * 1.45 + tier * 2.4);
+        const feverScale = state.feverTimer > 0 ? 1.24 : 1.0;
+        return Math.min(24, base * (isClone ? 0.68 : 1.0) * feverScale);
       }
 
-      function createBall(x, y, vx, vy, tier = 0) {
+      function createBall(x, y, vx, vy, tier = 0, opts = {}) {
+        const isClone = Boolean(opts.isClone);
+        const cloneLife = opts.cloneLife || 0;
         return {
           x,
           y,
           vx,
           vy,
-          r: getBallBaseRadius(tier),
+          r: getBallBaseRadius(tier, isClone),
           tier,               // 0: 真鍮球, 1+: 合体灼熱コア巨大球
-          ocMult: 1.0,        // オーバークロック倍率
-          heated: 0,          // フリッパー打ち返し灼熱チャージ（秒）
+          ocMult: opts.ocMult || 1.0,        // オーバークロック倍率
+          heated: opts.heated || 0,          // フリッパー打ち返し灼熱チャージ（秒）
+          chargedBlade: opts.chargedBlade || 0, // ギア・グラインダー炎上＆電撃付与（秒）
+          isClone,            // プリズム分裂による一過性の残像ミニボール
+          cloneLife,
+          cloneMaxLife: cloneLife,
+          prismCooldown: isClone ? 99 : 0,   // 分身は再分裂しない
           trail: [],          // 軌跡リングバッファ
           hitCooldown: new Map(), // 貫通・連続ヒット防止
           stuckTimer: 0,
@@ -1454,10 +1512,10 @@
         const angle = -Math.PI * 0.5 + rand(-0.34, 0.34);
         const speed = 640 + skillLv("overclock") * 18;
 
-        // 合体強化分をボールのtierへ配分
+        // 合体強化分を正規ボールのtierへ配分
         let tier = tierOverride !== null ? tierOverride : 0;
         if (tierOverride === null && state.fusionPower > 0) {
-          const highTierCount = state.balls.filter((b) => b.tier > 0).length;
+          const highTierCount = state.balls.filter((b) => !b.isClone && b.tier > 0).length;
           if (highTierCount < Math.min(3, state.fusionPower)) {
             tier = 1 + Math.floor((state.fusionPower - 1) / 3);
           }
@@ -1481,12 +1539,13 @@
 
       function applyBallFusion() {
         state.fusionPower += 1;
-        // 既存ボールの中から最も低いtierの球を強化合体
-        if (state.balls.length > 0) {
-          state.balls.sort((a, b) => a.tier - b.tier);
-          const b = state.balls[0];
+        // 既存正規ボールの中から最も低いtierの球を強化合体
+        const reals = state.balls.filter((b) => !b.isClone);
+        if (reals.length > 0) {
+          reals.sort((a, b) => a.tier - b.tier);
+          const b = reals[0];
           b.tier += 1;
-          b.r = getBallBaseRadius(b.tier);
+          b.r = getBallBaseRadius(b.tier, false);
           b.heated = 3.0;
           spawnRing(b.x, b.y, 64, "#ff7b2e", 5);
           spawnParticles(b.x, b.y, 18, { color: "#ff9b3d", speedMin: 70, speedMax: 210 });
@@ -1632,6 +1691,15 @@
         state.combo += 1;
         state.comboTimer = 2.6;
         if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+        // エーテル・オーバーフロー：20・40・60...コンボ到達で全体衝撃波＋フィーバーを予約
+        if (skillLv("overflow") > 0) {
+          const milestone = Math.floor(state.combo / 20) * 20;
+          if (milestone >= 20 && milestone > state.lastOverflowMilestone) {
+            state.lastOverflowMilestone = milestone;
+            state.overflowPending += 1;
+          }
+        }
 
         // スコア加算
         const comboBonus = 1 + Math.min(3.5, state.combo * 0.04);
@@ -1839,10 +1907,15 @@
         } else if (id === "piston") {
           // 既存ボールのサイズ即時反映
           for (const b of state.balls) {
-            b.r = getBallBaseRadius(b.tier);
+            b.r = getBallBaseRadius(b.tier, b.isClone);
           }
         } else if (id === "bumper") {
           syncBumpers();
+        } else if (id === "prism") {
+          syncPrisms();
+        } else if (id === "autovalve") {
+          // 取得直後にすぐ気持ちよく撃てるよう少し圧力をチャージ
+          state.valveTimer = Math.max(state.valveTimer, 3.6);
         }
 
         renderSkillStrip();
@@ -1867,6 +1940,192 @@
             r: slot.r,
             pulse: 0,
             rot: 0,
+            gemCooldown: 0,
+          });
+        }
+      }
+
+      function syncPrisms() {
+        const lv = skillLv("prism");
+        const count = Math.min(PRISM_SLOTS.length, lv);
+        while (state.prisms.length < count) {
+          const slot = PRISM_SLOTS[state.prisms.length];
+          state.prisms.push({
+            x: slot.x,
+            y: slot.y,
+            r: slot.r,
+            pulse: 0,
+            rot: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+
+      // プリズム・スプリッター：通過したボールを2〜3個の残像ミニボールに分裂
+      function splitBallAtPrism(ball, prism) {
+        const prismLv = skillLv("prism");
+        if (prismLv <= 0 || ball.isClone) return;
+
+        const splitCount = prismLv >= 3 ? 3 : 2;
+        const life = 3.2 + prismLv * 0.7;
+        const baseAng = Math.atan2(ball.vy, ball.vx);
+        const baseSpd = Math.max(540, Math.hypot(ball.vx, ball.vy));
+
+        for (let i = 0; i < splitCount; i++) {
+          // 残像ミニボールの上限キャップ（古い分身を入れ替え）
+          const cloneIndices = [];
+          for (let k = 0; k < state.balls.length; k++) {
+            if (state.balls[k].isClone) cloneIndices.push(k);
+          }
+          if (cloneIndices.length >= MAX_CLONE_BALLS) {
+            state.balls.splice(cloneIndices[0], 1);
+          }
+
+          const spread = (i - (splitCount - 1) * 0.5) * 0.42 + rand(-0.08, 0.08);
+          const ang = baseAng + spread;
+          const clone = createBall(
+            prism.x + Math.cos(ang) * 10,
+            prism.y + Math.sin(ang) * 10,
+            Math.cos(ang) * baseSpd * 0.96,
+            Math.sin(ang) * baseSpd * 0.96,
+            ball.tier,
+            {
+              isClone: true,
+              cloneLife: life,
+              ocMult: ball.ocMult,
+              heated: ball.heated,
+              chargedBlade: ball.chargedBlade,
+            }
+          );
+          state.balls.push(clone);
+        }
+
+        ball.prismCooldown = 0.42;
+        prism.pulse = 1.0;
+        spawnRing(prism.x, prism.y, 58, "#4ce8ff", 4);
+        spawnParticles(prism.x, prism.y, 10, { color: "#8ff5ff", speedMin: 60, speedMax: 180 });
+        audio.playGem();
+      }
+
+      // ギア・グラインダー：フリッパーの回転ノコギリ＆電撃で迫る敵を直接粉砕
+      function triggerGrinderSlash(side, isEdge = false) {
+        const lv = skillLv("grinder");
+        if (lv <= 0) return;
+
+        const geom = getFlipperGeom(side);
+        const reach = isEdge ? 92 + lv * 10 : 54 + lv * 8;
+        const baseDmg = (isEdge ? 24 : 15) + lv * 11 + state.wave * 3.2;
+        const knockback = (isEdge ? 26 : 14) + lv * 5.5;
+
+        for (const en of state.enemies) {
+          if (en.hp <= 0) continue;
+          const cd = state.grinderHitCooldown.get(en.id) || 0;
+          if (!isEdge && cd > 0) continue;
+
+          const cp = closestPointOnSegment(en.x, en.y, geom.px, geom.py, geom.tx, geom.ty);
+          const enR = en.shape === "circle" ? en.r : Math.max(en.w, en.h) * 0.52;
+          const dist = Math.hypot(en.x - cp.x, en.y - cp.y);
+          const enBottom = en.y + (en.shape === "circle" ? en.r : en.h * 0.5);
+          const nearFlipperZone =
+            dist <= reach + enR ||
+            (isEdge && enBottom >= DEADLINE_Y - 96 && Math.abs(en.x - (geom.px + geom.tx) * 0.5) < 105);
+
+          if (nearFlipperZone) {
+            state.grinderHitCooldown.set(en.id, 0.14);
+            spawnArc(cp.x, cp.y, en.x, en.y);
+            spawnParticles(en.x, en.y, 8, { color: "#4ce8ff", speedMin: 70, speedMax: 195 });
+            spawnParticles(en.x, en.y, 6, { color: "#ff9b3d", speedMin: 60, speedMax: 170 });
+            damageEnemy(en, baseDmg, en.x, en.y, {
+              allowProcs: isEdge,
+              color: "#6ef3ff",
+              isCrit: true,
+              pushUp: knockback,
+            });
+            addShake(4.2);
+            audio.playTesla();
+          }
+        }
+      }
+
+      // オート・バルブ：5秒ごとに盤面下部から蒸気ショットガン（8〜12発）を一斉発射
+      function triggerAutoValve() {
+        const lv = skillLv("autovalve");
+        if (lv <= 0) return;
+
+        const count = Math.min(12, 7 + lv);
+        const originX = WORLD_W * 0.5 + state.carriageX * 0.35;
+        const originY = FLIPPER_Y - 18;
+        const dmg = (13 + lv * 5 + state.wave * 1.8) * (1 + skillLv("piston") * 0.22);
+
+        for (let i = 0; i < count; i++) {
+          if (state.bullets.length >= MAX_BULLETS) state.bullets.shift();
+          const t = count === 1 ? 0.5 : i / (count - 1);
+          const ang = -Math.PI * 0.5 + (t - 0.5) * 1.18 + rand(-0.04, 0.04);
+          const spd = rand(660, 770);
+          state.bullets.push({
+            x: originX + (t - 0.5) * 34,
+            y: originY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 5.2,
+            dmg,
+            life: 1.5,
+            allowProcs: true,   // テスラアーク・ボイラー爆発が連鎖！
+            color: "#ff9b3d",
+            coreColor: "#fff4d1",
+          });
+        }
+
+        spawnRing(originX, originY, 72, "#efe9dc", 5);
+        spawnParticles(originX, originY, 14, {
+          color: "#efe9dc",
+          speedMin: 40,
+          speedMax: 150,
+          sizeMin: 5,
+          sizeMax: 10,
+          gravity: -70,
+          type: "steam",
+        });
+        spawnDamageText(originX, originY - 26, "💨 STEAM RUSH!", "#ffd48a", 1.1);
+        addShake(4.8);
+        audio.playSteamBlast(false);
+      }
+
+      // エーテル・オーバーフロー：20コンボ節目の全体衝撃波＋フィーバー発動
+      function triggerAetherOverflow() {
+        const lv = skillLv("overflow");
+        if (lv <= 0) return;
+
+        const dur = 4.2 + lv * 0.9;
+        state.feverTimer = Math.max(state.feverTimer, dur);
+        state.feverMax = Math.max(state.feverMax, dur);
+
+        // フィーバー突入時に全ボールのサイズと速度を即時ブースト
+        for (const b of state.balls) {
+          b.r = getBallBaseRadius(b.tier, b.isClone);
+          b.heated = Math.max(b.heated, 2.5);
+          b.vx *= 1.14;
+          b.vy *= 1.14;
+        }
+
+        // 画面全体の敵へ衝撃波ダメージ＆ノックバック
+        const waveDmg = 24 + lv * 16 + state.wave * 4.2;
+        const push = 7 + lv * 2.5;
+        spawnRing(WORLD_W * 0.5, WORLD_H * 0.45, 420, "#4ce8ff", 8);
+        spawnRing(WORLD_W * 0.5, WORLD_H * 0.45, 290, "#f2cf7e", 5);
+        spawnDamageText(WORLD_W * 0.5, 215, `⚡ OVERFLOW ${state.combo} COMBO!`, "#6ef3ff", 1.28);
+        addShake(9);
+        audio.playLevelUp();
+        audio.playSteamBlast(true);
+
+        const targets = [...state.enemies];
+        for (const en of targets) {
+          if (en.hp <= 0) continue;
+          spawnArc(WORLD_W * 0.5, WORLD_H * 0.45, en.x, en.y);
+          damageEnemy(en, waveDmg, en.x, en.y, {
+            allowProcs: false,
+            color: "#6ef3ff",
+            isCrit: true,
+            pushUp: push,
           });
         }
       }
@@ -1933,10 +2192,17 @@
         state.launchTimer = 0.15;
 
         state.waveTimer = 5.5;
-        state.descentSpeed = 10.5;
+        state.descentSpeed = 7.2;
         state.shake = 0;
         state.flashAlpha = 0;
         state.dangerPulse = 0;
+
+        state.valveTimer = 0;
+        state.feverTimer = 0;
+        state.feverMax = 1;
+        state.lastOverflowMilestone = 0;
+        state.overflowPending = 0;
+        state.grinderHitCooldown.clear();
 
         state.carriageX = 0;
         state.targetCarriageX = 0;
@@ -1948,6 +2214,7 @@
         state.balls = [];
         state.enemies = [];
         state.bumpers = [];
+        state.prisms = [];
         state.gems = [];
         state.particles = [];
         state.debris = [];
@@ -2043,13 +2310,14 @@
           if (p.side === "right" || p.side === "both") wantRight = true;
         }
 
-        // 立ち上がりエッジで音＆蒸気噴射＆ガトリング弾発射
+        // 立ち上がりエッジで音＆蒸気噴射＆ガトリング弾＆ギア・グラインダー斬撃
         if (wantLeft && !state.leftPressed) {
           audio.playFlipper();
           state.leftFlipper.glow = 1;
           const g = getFlipperGeom("left");
           spawnParticles(g.px, g.py, 4, { color: "#efe9dc", speedMin: 20, speedMax: 70, sizeMin: 3, sizeMax: 6, gravity: -30, type: "steam" });
           fireFlipperTurret("left");
+          triggerGrinderSlash("left", true);
         }
         if (wantRight && !state.rightPressed) {
           audio.playFlipper();
@@ -2057,14 +2325,49 @@
           const g = getFlipperGeom("right");
           spawnParticles(g.px, g.py, 4, { color: "#efe9dc", speedMin: 20, speedMax: 70, sizeMin: 3, sizeMax: 6, gravity: -30, type: "steam" });
           fireFlipperTurret("right");
+          triggerGrinderSlash("right", true);
         }
         state.leftPressed = wantLeft;
         state.rightPressed = wantRight;
 
+        // ギア・グラインダー：フリッパー押下中も回転ノコギリで接触敵を継続粉砕
+        for (const [k, v] of state.grinderHitCooldown.entries()) {
+          if (v - dt <= 0) state.grinderHitCooldown.delete(k);
+          else state.grinderHitCooldown.set(k, v - dt);
+        }
+        if (skillLv("grinder") > 0) {
+          if (state.leftPressed) triggerGrinderSlash("left", false);
+          if (state.rightPressed) triggerGrinderSlash("right", false);
+        }
+
         if (state.turretCooldown > 0) state.turretCooldown -= dt;
 
-        // ボール再射出キュー管理
-        const missingBalls = state.totalBallQuota - (state.balls.length + state.launchQueue);
+        // オート・バルブ：5秒ごとに蒸気ショットガンを一斉発射
+        if (skillLv("autovalve") > 0) {
+          state.valveTimer += dt;
+          if (state.valveTimer >= 5.0) {
+            state.valveTimer -= 5.0;
+            triggerAutoValve();
+          }
+        }
+
+        // エーテル・オーバーフロー：フィーバー時間管理＆予約衝撃波の安全な消費
+        if (state.feverTimer > 0) {
+          state.feverTimer = Math.max(0, state.feverTimer - dt);
+          if (state.feverTimer === 0) {
+            for (const b of state.balls) {
+              b.r = getBallBaseRadius(b.tier, b.isClone);
+            }
+          }
+        }
+        if (state.overflowPending > 0) {
+          state.overflowPending -= 1;
+          triggerAetherOverflow();
+        }
+
+        // ボール再射出キュー管理（残像ミニボールは正規枠に数えない）
+        const realBallCount = state.balls.filter((b) => !b.isClone).length;
+        const missingBalls = state.totalBallQuota - (realBallCount + state.launchQueue);
         if (missingBalls > 0) {
           state.launchQueue += missingBalls;
         }
@@ -2080,7 +2383,10 @@
         // コンボタイマー
         if (state.combo > 0) {
           state.comboTimer -= dt;
-          if (state.comboTimer <= 0) state.combo = 0;
+          if (state.comboTimer <= 0) {
+            state.combo = 0;
+            state.lastOverflowMilestone = 0;
+          }
         }
 
         // 画面シェイク減衰
@@ -2143,9 +2449,22 @@
         const ocStep = ocLv > 0 ? 0.1 + ocLv * 0.045 : 0;
 
         // 2. 各ボール移動＆衝突
+        const isFever = state.feverTimer > 0;
         for (let i = state.balls.length - 1; i >= 0; i--) {
           const b = state.balls[i];
           if (b.heated > 0) b.heated = Math.max(0, b.heated - dt);
+          if (b.chargedBlade > 0) b.chargedBlade = Math.max(0, b.chargedBlade - dt);
+          if (b.prismCooldown > 0 && !b.isClone) b.prismCooldown = Math.max(0, b.prismCooldown - dt);
+
+          // 残像ミニボールの寿命管理
+          if (b.isClone) {
+            b.cloneLife -= dt;
+            if (b.cloneLife <= 0) {
+              spawnParticles(b.x, b.y, 4, { color: "#4ce8ff", speedMin: 20, speedMax: 80, sizeMin: 1.5, sizeMax: 3, lifeMin: 0.14, lifeMax: 0.26 });
+              state.balls.splice(i, 1);
+              continue;
+            }
+          }
 
           // ヒットクールダウン減衰
           for (const [k, v] of b.hitCooldown.entries()) {
@@ -2156,13 +2475,16 @@
           // 重力適用（ピンボールらしい落ち心地）
           b.vy += 610 * dt;
 
-          // 最高・最低速度制限
-          const maxSpd = 920 + ocLv * 55 + b.tier * 40;
+          // 最高・最低速度制限（フィーバー中は加速）
+          const maxSpd = (920 + ocLv * 55 + b.tier * 40) * (isFever ? 1.22 : 1.0);
           const spd = Math.hypot(b.vx, b.vy);
           if (spd > maxSpd) {
             const sc = maxSpd / spd;
             b.vx *= sc;
             b.vy *= sc;
+          } else if (isFever && spd > 10 && spd < 580) {
+            b.vx *= 1 + dt * 1.2;
+            b.vy *= 1 + dt * 1.2;
           }
 
           b.x += b.vx * dt;
@@ -2218,6 +2540,16 @@
           collideBallWithFlipper(b, "left");
           collideBallWithFlipper(b, "right");
 
+          // プリズム・スプリッター（エーテル鏡）通過判定
+          if (!b.isClone && b.prismCooldown <= 0 && state.prisms.length > 0) {
+            for (const pr of state.prisms) {
+              if (Math.hypot(b.x - pr.x, b.y - pr.y) <= b.r + pr.r) {
+                splitBallAtPrism(b, pr);
+                break;
+              }
+            }
+          }
+
           // 真鍮バンパー衝突
           for (const bmp of state.bumpers) {
             const dx = b.x - bmp.x;
@@ -2238,12 +2570,12 @@
               bmp.pulse = 1.0;
 
               audio.playBumper();
-              spawnRing(bmp.x, bmp.y, 44 + skillLv("bumper") * 10, "#4ce8ff", 4);
+              const bmpLv = skillLv("bumper");
+              spawnRing(bmp.x, bmp.y, 44 + bmpLv * 10, "#4ce8ff", 4);
               spawnParticles(bmp.x + nx * bmp.r, bmp.y + ny * bmp.r, 8, { color: "#4ce8ff", speedMin: 70, speedMax: 180 });
               addShake(3.2);
 
-              // バンパー衝撃波で近くの敵にもダメージ
-              const bmpLv = skillLv("bumper");
+              // 1) バンパー衝撃波で近くの敵にもダメージ
               const shockR = 78 + bmpLv * 18;
               const shockDmg = 10 + bmpLv * 7 + state.wave * 2;
               for (const en of state.enemies) {
@@ -2251,6 +2583,36 @@
                 if (Math.hypot(en.x - bmp.x, en.y - bmp.y) <= shockR) {
                   damageEnemy(en, shockDmg, en.x, en.y, { allowProcs: false, color: "#4ce8ff" });
                 }
+              }
+
+              // 2) 周囲へ小蒸気弾を3方向放出
+              const baseAng = Math.atan2(ny, nx) + rand(-0.35, 0.35);
+              const bulletDmg = 10 + bmpLv * 5 + state.wave * 1.8;
+              for (let k = 0; k < 3; k++) {
+                if (state.bullets.length >= MAX_BULLETS) state.bullets.shift();
+                const ang = baseAng + (k * Math.PI * 2) / 3;
+                const bSpd = 610;
+                state.bullets.push({
+                  x: bmp.x + Math.cos(ang) * (bmp.r + 4),
+                  y: bmp.y + Math.sin(ang) * (bmp.r + 4),
+                  vx: Math.cos(ang) * bSpd,
+                  vy: Math.sin(ang) * bSpd,
+                  r: 4.3,
+                  dmg: bulletDmg,
+                  life: 1.15,
+                  allowProcs: false,
+                  color: "#4ce8ff",
+                  coreColor: "#fff4d1",
+                });
+              }
+
+              // 3) バンパー命中時に経験値（エーテル結晶）をドロップ
+              if (bmp.gemCooldown <= 0) {
+                bmp.gemCooldown = 0.35;
+                const magLv = skillLv("magnet");
+                const dropCount = 1 + Math.floor(bmpLv / 3);
+                const dropVal = Math.max(3, Math.round((4 + state.wave * 0.85) * (1 + magLv * 0.32)));
+                spawnGems(bmp.x, bmp.y, dropCount, dropVal);
               }
             }
           }
@@ -2303,12 +2665,18 @@
             }
 
             if (hit) {
-              // ダメージ計算（基礎 + ピストン + 合体Tier + オーバークロック + 灼熱チャージ）
+              // ダメージ計算（基礎 + ピストン + 合体Tier + オーバークロック + 灼熱チャージ + フィーバー）
               const pistonLv = skillLv("piston");
               const drillLv = skillLv("drill");
+              const grinderLv = skillLv("grinder");
+              const prismLv = skillLv("prism");
               let dmg = 12 * (1 + pistonLv * 0.32) * (1 + b.tier * 1.45) * b.ocMult;
+              if (b.isClone) dmg *= 0.62 + prismLv * 0.06;
+              if (isFever) dmg *= 1.25;
               const isHeated = b.heated > 0;
               if (isHeated) dmg *= 1.38;
+              const isBladeCharged = b.chargedBlade > 0;
+              if (isBladeCharged) dmg *= 1.25 + grinderLv * 0.08;
 
               // 超硬ドリル弾の貫通判定
               const drillChance = drillLv > 0 ? Math.min(0.7, 0.18 + drillLv * 0.11) : 0;
@@ -2343,12 +2711,42 @@
                 b.hitCooldown.set(en.id, 0.045);
               }
 
-              const pushUp = pistonLv > 0 ? 4.5 + pistonLv * 2.4 + b.tier * 3 : 1.5;
+              // 重圧ピストン：デッドライン付近の敵にはノックバック倍率2倍！
+              const enBottom = en.y + (en.shape === "circle" ? en.r : en.h * 0.5);
+              const nearDeadline = enBottom >= DEADLINE_Y - 145;
+              let pushUp = pistonLv > 0 ? 5.0 + pistonLv * 2.6 + b.tier * 3 : 1.5;
+              if (pistonLv > 0 && nearDeadline) {
+                pushUp *= 2;
+                spawnRing(en.x, en.y, 38, "#ff9838", 3);
+              }
+
               damageEnemy(en, dmg, hitX, hitY, {
                 allowProcs: true,
-                isCrit: isHeated || b.tier > 0 || pierced,
+                isCrit: isHeated || b.tier > 0 || pierced || isBladeCharged,
                 pushUp,
               });
+
+              // ギア・グラインダー帯電・炎上付与ボールの追加効果
+              if (isBladeCharged) {
+                spawnParticles(hitX, hitY, 6, { color: "#ff6e27", speedMin: 60, speedMax: 180 });
+                let nearest = null;
+                let bestD = 140;
+                for (const other of state.enemies) {
+                  if (other === en || other.hp <= 0) continue;
+                  const d = Math.hypot(other.x - en.x, other.y - en.y);
+                  if (d < bestD) {
+                    bestD = d;
+                    nearest = other;
+                  }
+                }
+                if (nearest) {
+                  spawnArc(en.x, en.y, nearest.x, nearest.y);
+                  damageEnemy(nearest, dmg * 0.45, nearest.x, nearest.y, {
+                    allowProcs: false,
+                    color: "#6ef3ff",
+                  });
+                }
+              }
             }
           }
 
@@ -2365,12 +2763,16 @@
 
           // センタードレイン（最下部落下）処理
           if (b.y - b.r > WORLD_H + 16) {
+            const wasClone = b.isClone;
             state.balls.splice(i, 1);
-            state.launchQueue += 1;
-            state.launchTimer = Math.max(state.launchTimer, 0.55);
+            if (!wasClone) {
+              state.launchQueue += 1;
+              state.launchTimer = Math.max(state.launchTimer, 0.55);
+            }
             // 盤面上のボールが全落下したらコンボをリセット
             if (state.balls.length === 0) {
               state.combo = 0;
+              state.lastOverflowMilestone = 0;
             }
           }
         }
@@ -2415,6 +2817,11 @@
               b.vx = clamp(b.vx * 0.55 + aimX + surfVx * 0.25, -520, 520);
               b.vy = -Math.max(700 * tipPower, Math.abs(b.vy) + 260);
               b.heated = 2.4; // 打ち返し灼熱ブースト付与
+              const grinderLv = skillLv("grinder");
+              if (grinderLv > 0) {
+                b.chargedBlade = 3.2 + grinderLv * 0.6; // ギア・グラインダー：炎上・電撃付与
+                spawnParticles(cp.x, cp.y, 7, { color: "#4ce8ff", speedMin: 70, speedMax: 190 });
+              }
               f.glow = 1.0;
 
               spawnParticles(cp.x, cp.y, 8, { color: "#ff9b3d", speedMin: 70, speedMax: 190 });
@@ -2445,8 +2852,8 @@
             const d = Math.hypot(bul.x - en.x, bul.y - en.y);
             if (d < bul.r + (en.shape === "circle" ? en.r : en.w * 0.5)) {
               damageEnemy(en, bul.dmg, bul.x, bul.y, {
-                allowProcs: false,
-                color: "#ffe49e",
+                allowProcs: Boolean(bul.allowProcs),
+                color: bul.color || "#ffe49e",
                 fromBullet: true,
               });
               hit = true;
@@ -2463,8 +2870,8 @@
           if (state.enemies[i].hp <= 0) state.enemies.splice(i, 1);
         }
 
-        // ウェーブ降下速度（ウェーブ進行で緩やかに上昇）
-        state.descentSpeed = Math.min(26, 9.8 + state.wave * 0.72);
+        // ウェーブ降下速度（じっくり攻防を楽しめるよう緩やかに調整）
+        state.descentSpeed = Math.min(18, 6.8 + state.wave * 0.44);
         let closestBottom = 0;
 
         for (const en of state.enemies) {
@@ -2499,7 +2906,7 @@
         if (shouldSpawn) {
           state.wave += 1;
           spawnWave(state.wave);
-          state.waveTimer = Math.max(4.4, 7.6 - state.wave * 0.14);
+          state.waveTimer = Math.max(4.8, 8.0 - state.wave * 0.12);
         }
       }
 
@@ -2556,6 +2963,13 @@
         for (const bmp of state.bumpers) {
           bmp.pulse = Math.max(0, bmp.pulse - dt * 5.5);
           bmp.rot += dt * (1.2 + bmp.pulse * 4);
+          if (bmp.gemCooldown > 0) bmp.gemCooldown = Math.max(0, bmp.gemCooldown - dt);
+        }
+
+        // プリズム演出減衰
+        for (const pr of state.prisms) {
+          pr.pulse = Math.max(0, pr.pulse - dt * 4.2);
+          pr.rot += dt * (1.6 + pr.pulse * 5);
         }
 
         // パーティクル
@@ -2849,6 +3263,63 @@
         }
       }
 
+      // プリズム・スプリッター（エーテル鏡）描画
+      function drawPrisms() {
+        for (const pr of state.prisms) {
+          const scale = 1 + pr.pulse * 0.3;
+          const r = pr.r * scale;
+
+          ctx.save();
+          ctx.translate(pr.x, pr.y);
+
+          // 発光ハロー
+          const halo = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.9);
+          halo.addColorStop(0, `rgba(76, 232, 255, ${0.35 + pr.pulse * 0.4})`);
+          halo.addColorStop(1, "rgba(76, 232, 255, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 外枠の真鍮リング（回転する4つの固定爪）
+          ctx.save();
+          ctx.rotate(-pr.rot * 0.5);
+          ctx.strokeStyle = "#d9a44e";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            drawRivet(Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92, 2.6);
+          }
+          ctx.restore();
+
+          // 内部の回転エーテルプリズム（ひし形鏡面）
+          ctx.save();
+          ctx.rotate(pr.rot);
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.88);
+          ctx.lineTo(r * 0.62, 0);
+          ctx.lineTo(0, r * 0.88);
+          ctx.lineTo(-r * 0.62, 0);
+          ctx.closePath();
+
+          const g = ctx.createLinearGradient(-r * 0.6, -r * 0.8, r * 0.6, r * 0.8);
+          g.addColorStop(0, "rgba(220, 253, 255, 0.9)");
+          g.addColorStop(0.5, "rgba(76, 232, 255, 0.55)");
+          g.addColorStop(1, "rgba(22, 130, 175, 0.75)");
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.restore();
+        }
+      }
+
       function drawEnemies() {
         for (const en of state.enemies) {
           const hpRatio = clamp(en.hp / en.maxHp, 0, 1);
@@ -3003,28 +3474,69 @@
         drawRivet(0, 0, 4.4);
         drawRivet(len - 2, 0, 2.6);
 
+        // ギア・グラインダー習得時：回転ノコギリ刃＆帯電アーク描画
+        const grinderLv = skillLv("grinder");
+        if (grinderLv > 0) {
+          const sawSpin = state.time * (side === "left" ? 18 : -18);
+          // 回転真鍮ノコギリ刃（3基を刃に沿って配置）
+          for (let i = 0; i < 3; i++) {
+            const sx = 18 + i * 21;
+            const sr = 8.5 - i * 0.8;
+            drawGearShape(sx, -FLIPPER_R_BASE * 0.72, sr, 9, sawSpin + i, "#e6b355", "#fff2c2", 0.25);
+          }
+
+          // フリッパーを包む青白い電撃ライン
+          ctx.strokeStyle = f.glow > 0.1 ? "#ffffff" : "#4ce8ff";
+          ctx.lineWidth = f.glow > 0.1 ? 2.6 : 1.7;
+          ctx.beginPath();
+          ctx.moveTo(4, -FLIPPER_R_BASE - 2);
+          for (let s = 1; s <= 5; s++) {
+            const x = (len * s) / 5;
+            const jitter = Math.sin(state.time * 42 + s * 2.7 + (side === "left" ? 0 : 1.5)) * (f.glow > 0.1 ? 7 : 3.5);
+            ctx.lineTo(x, -FLIPPER_R_BASE + jitter);
+          }
+          ctx.stroke();
+
+          // 作動時の電撃ブレード閃光
+          if (f.glow > 0.15) {
+            ctx.fillStyle = `rgba(76, 232, 255, ${f.glow * 0.24})`;
+            ctx.beginPath();
+            ctx.ellipse(len * 0.52, -24, len * 0.56, 24, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
         ctx.restore();
       }
 
       function drawBalls() {
         const drillActive = skillLv("drill") > 0;
+        const isFever = state.feverTimer > 0;
         for (const b of state.balls) {
-          const isHot = b.heated > 0 || b.ocMult > 1.35 || b.tier > 0;
+          const isHot = b.heated > 0 || b.ocMult > 1.35 || b.tier > 0 || isFever;
+          const isBlade = b.chargedBlade > 0;
+          const cloneAlpha = b.isClone ? clamp(b.cloneLife / Math.min(1.0, b.cloneMaxLife || 1), 0.25, 0.82) : 1;
+
+          ctx.save();
+          if (b.isClone) ctx.globalAlpha = cloneAlpha;
 
           // 光の軌跡（トレイル）
           if (b.trail.length > 1) {
             for (let i = 1; i < b.trail.length; i++) {
               const p0 = b.trail[i - 1];
               const p1 = b.trail[i];
-              const alpha = (i / b.trail.length) * (isHot ? 0.62 : 0.36);
-              ctx.strokeStyle =
-                b.tier > 0
-                  ? `rgba(255, 110, 39, ${alpha})`
-                  : drillActive
-                  ? `rgba(76, 232, 255, ${alpha})`
-                  : isHot
-                  ? `rgba(255, 174, 72, ${alpha})`
-                  : `rgba(242, 207, 126, ${alpha})`;
+              const alpha = (i / b.trail.length) * (isHot || b.isClone ? 0.62 : 0.36);
+              ctx.strokeStyle = b.isClone
+                ? `rgba(76, 232, 255, ${alpha})`
+                : b.tier > 0
+                ? `rgba(255, 110, 39, ${alpha})`
+                : isBlade
+                ? `rgba(110, 243, 255, ${alpha})`
+                : drillActive
+                ? `rgba(76, 232, 255, ${alpha})`
+                : isHot
+                ? `rgba(255, 174, 72, ${alpha})`
+                : `rgba(242, 207, 126, ${alpha})`;
               ctx.lineWidth = b.r * 1.45 * (i / b.trail.length);
               ctx.lineCap = "round";
               ctx.beginPath();
@@ -3035,17 +3547,20 @@
           }
 
           // 発光ハロー（軽量な放射グラデーション）
-          if (isHot || drillActive) {
-            const glowR = b.r * 2.1;
+          if (isHot || drillActive || b.isClone || isBlade) {
+            const glowR = b.r * (isFever ? 2.4 : 2.1);
             const halo = ctx.createRadialGradient(b.x, b.y, b.r * 0.4, b.x, b.y, glowR);
-            if (b.tier > 0) {
-              halo.addColorStop(0, "rgba(255, 110, 39, 0.55)");
+            if (b.isClone) {
+              halo.addColorStop(0, "rgba(76, 232, 255, 0.6)");
+              halo.addColorStop(1, "rgba(76, 232, 255, 0)");
+            } else if (b.tier > 0) {
+              halo.addColorStop(0, "rgba(255, 110, 39, 0.58)");
               halo.addColorStop(1, "rgba(255, 110, 39, 0)");
-            } else if (drillActive) {
-              halo.addColorStop(0, "rgba(76, 232, 255, 0.45)");
+            } else if (isBlade || drillActive) {
+              halo.addColorStop(0, "rgba(76, 232, 255, 0.48)");
               halo.addColorStop(1, "rgba(76, 232, 255, 0)");
             } else {
-              halo.addColorStop(0, "rgba(255, 178, 76, 0.4)");
+              halo.addColorStop(0, "rgba(255, 178, 76, 0.45)");
               halo.addColorStop(1, "rgba(255, 178, 76, 0)");
             }
             ctx.fillStyle = halo;
@@ -3054,7 +3569,7 @@
             ctx.fill();
           }
 
-          // 金属球本体（真鍮／灼熱コア）
+          // 金属球本体（残像エーテル球／真鍮／灼熱コア）
           const grad = ctx.createRadialGradient(
             b.x - b.r * 0.35,
             b.y - b.r * 0.35,
@@ -3063,7 +3578,11 @@
             b.y,
             b.r
           );
-          if (b.tier > 0) {
+          if (b.isClone) {
+            grad.addColorStop(0, "#ffffff");
+            grad.addColorStop(0.45, "#7af0ff");
+            grad.addColorStop(1, "#126d91");
+          } else if (b.tier > 0) {
             grad.addColorStop(0, "#ffffff");
             grad.addColorStop(0.35, "#ffbd59");
             grad.addColorStop(0.75, "#e64e17");
@@ -3084,21 +3603,23 @@
           ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
           ctx.fillStyle = grad;
           ctx.fill();
-          ctx.strokeStyle = b.tier > 0 ? "#ffe0a3" : "#4a2e10";
-          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = b.isClone ? "#d8fcff" : isBlade ? "#4ce8ff" : b.tier > 0 ? "#ffe0a3" : "#4a2e10";
+          ctx.lineWidth = isBlade ? 2.0 : 1.4;
           ctx.stroke();
+
+          ctx.restore();
         }
       }
 
       function drawBulletsAndGems() {
-        // ガトリング蒸気弾
+        // 蒸気弾（ガトリング／バンパー3方向／オート・バルブ）
         for (const bul of state.bullets) {
-          ctx.fillStyle = "#ffe596";
+          ctx.fillStyle = bul.coreColor || "#ffe596";
           ctx.beginPath();
           ctx.arc(bul.x, bul.y, bul.r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = "#ff852e";
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = bul.color || "#ff852e";
+          ctx.lineWidth = bul.allowProcs ? 2.1 : 1.5;
           ctx.stroke();
         }
 
@@ -3192,6 +3713,63 @@
         }
       }
 
+      // オート・バルブ圧力計＆エーテル・オーバーフロー フィーバー演出
+      function drawSkillOverlays() {
+        // 1. オート・バルブ5秒圧力ゲージ（下部中央）
+        if (skillLv("autovalve") > 0) {
+          const ratio = clamp(state.valveTimer / 5.0, 0, 1);
+          const cx = WORLD_W * 0.5 + state.carriageX * 0.35;
+          const gy = FLIPPER_Y + 52;
+          const gw = 92;
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 11, 8, 0.85)";
+          ctx.strokeStyle = ratio > 0.82 ? "#ff7e29" : "#9c6d2c";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(cx - gw * 0.5, gy - 5, gw, 10, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          const barGrad = ctx.createLinearGradient(cx - gw * 0.5, 0, cx + gw * 0.5, 0);
+          barGrad.addColorStop(0, "#c89643");
+          barGrad.addColorStop(1, ratio > 0.8 ? "#ff4e1a" : "#ffae42");
+          ctx.fillStyle = barGrad;
+          ctx.beginPath();
+          ctx.roundRect(cx - gw * 0.5 + 1.5, gy - 3.5, Math.max(0, (gw - 3) * ratio), 7, 3.5);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. エーテル・オーバーフロー フィーバー演出
+        if (state.feverTimer > 0) {
+          const pulse = 0.55 + 0.45 * Math.sin(state.time * 14);
+          const ratio = clamp(state.feverTimer / (state.feverMax || 1), 0, 1);
+          ctx.save();
+          ctx.strokeStyle = `rgba(76, 232, 255, ${0.28 + 0.32 * pulse})`;
+          ctx.lineWidth = 6;
+          ctx.strokeRect(WALL_THICK + 3, TOP_SAFE + 3, WORLD_W - WALL_THICK * 2 - 6, WORLD_H - TOP_SAFE - 6);
+
+          // 上部フィーバーバー
+          const bw = 154;
+          const bx = WORLD_W * 0.5 - bw * 0.5;
+          const by = TOP_SAFE + 10;
+          ctx.fillStyle = "rgba(10, 18, 24, 0.82)";
+          ctx.fillRect(bx, by, bw, 16);
+          ctx.fillStyle = "#4ce8ff";
+          ctx.fillRect(bx + 1, by + 1, (bw - 2) * ratio, 14);
+          ctx.strokeStyle = "#f2cf7e";
+          ctx.lineWidth = 1.3;
+          ctx.strokeRect(bx, by, bw, 16);
+
+          ctx.font = "900 10px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#08141c";
+          ctx.fillText("⚡ AETHER FEVER ⚡", WORLD_W * 0.5, by + 8.5);
+          ctx.restore();
+        }
+      }
+
       function render() {
         ctx.save();
         ctx.scale(renderScale, renderScale);
@@ -3205,12 +3783,14 @@
 
         drawBoardBackground();
         drawBumpers();
+        drawPrisms();
         drawEnemies();
         drawBulletsAndGems();
         drawFlipper("left");
         drawFlipper("right");
         drawBalls();
         drawEffects();
+        drawSkillOverlays();
 
         ctx.restore();
       }
