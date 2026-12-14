@@ -1106,8 +1106,8 @@
           maxLv: 5,
           desc: (nextLv) =>
             nextLv <= 4
-              ? `盤面中央に真鍮バンパー増設（計${nextLv}基・命中時に衝撃波＋3方向蒸気弾＋経験値ドロップ）`
-              : `全バンパー過給（衝撃波・3方向蒸気弾・経験値ドロップをさらに強化！）`,
+              ? `盤面中央に真鍮バンパー増設（計${nextLv}基・命中時に衝撃波＋3方向蒸気弾）`
+              : `全バンパー過給（衝撃波と3方向蒸気弾をさらに強化！）`,
         },
         {
           id: "overclock",
@@ -1216,7 +1216,7 @@
         launchTimer: 0,
 
         waveTimer: 0,
-        descentSpeed: 7.2,           // 敵の降下速度（px/s）
+        descentSpeed: 10.5,          // 敵の降下速度（px/s）
         shake: 0,
         flashAlpha: 0,
         dangerPulse: 0,
@@ -1940,7 +1940,6 @@
             r: slot.r,
             pulse: 0,
             rot: 0,
-            gemCooldown: 0,
           });
         }
       }
@@ -2192,7 +2191,7 @@
         state.launchTimer = 0.15;
 
         state.waveTimer = 5.5;
-        state.descentSpeed = 7.2;
+        state.descentSpeed = 10.5;
         state.shake = 0;
         state.flashAlpha = 0;
         state.dangerPulse = 0;
@@ -2605,15 +2604,6 @@
                   coreColor: "#fff4d1",
                 });
               }
-
-              // 3) バンパー命中時に経験値（エーテル結晶）をドロップ
-              if (bmp.gemCooldown <= 0) {
-                bmp.gemCooldown = 0.35;
-                const magLv = skillLv("magnet");
-                const dropCount = 1 + Math.floor(bmpLv / 3);
-                const dropVal = Math.max(3, Math.round((4 + state.wave * 0.85) * (1 + magLv * 0.32)));
-                spawnGems(bmp.x, bmp.y, dropCount, dropVal);
-              }
             }
           }
 
@@ -2870,8 +2860,8 @@
           if (state.enemies[i].hp <= 0) state.enemies.splice(i, 1);
         }
 
-        // ウェーブ降下速度（じっくり攻防を楽しめるよう緩やかに調整）
-        state.descentSpeed = Math.min(18, 6.8 + state.wave * 0.44);
+        // ウェーブ降下速度（ウェーブ進行で緩やかに上昇）
+        state.descentSpeed = Math.min(26, 9.8 + state.wave * 0.72);
         let closestBottom = 0;
 
         for (const en of state.enemies) {
@@ -2906,7 +2896,7 @@
         if (shouldSpawn) {
           state.wave += 1;
           spawnWave(state.wave);
-          state.waveTimer = Math.max(4.8, 8.0 - state.wave * 0.12);
+          state.waveTimer = Math.max(4.4, 7.6 - state.wave * 0.14);
         }
       }
 
@@ -2963,7 +2953,6 @@
         for (const bmp of state.bumpers) {
           bmp.pulse = Math.max(0, bmp.pulse - dt * 5.5);
           bmp.rot += dt * (1.2 + bmp.pulse * 4);
-          if (bmp.gemCooldown > 0) bmp.gemCooldown = Math.max(0, bmp.gemCooldown - dt);
         }
 
         // プリズム演出減衰
