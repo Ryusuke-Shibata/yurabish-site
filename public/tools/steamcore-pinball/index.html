@@ -471,6 +471,149 @@
       transform: scale(0.98);
     }
 
+    /* 進化モジュール専用ゴールド発光カード */
+    .skill-card.evolution {
+      background: linear-gradient(135deg, rgba(84, 54, 18, 0.98), rgba(38, 22, 10, 0.98));
+      border: 2px solid #ffe07d;
+      box-shadow: 0 0 20px rgba(255, 206, 86, 0.45), inset 0 1px 0 rgba(255, 248, 210, 0.55);
+    }
+
+    .skill-card.evolution .skill-icon {
+      border-color: #fff0a8;
+      box-shadow: 0 0 12px rgba(255, 214, 92, 0.65);
+    }
+
+    .skill-card.evolution .skill-lv {
+      background: linear-gradient(90deg, #ff9b3d, #ffe27a);
+      border-color: #fff3bd;
+      color: #1c1106;
+    }
+
+    .reroll-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #8a6434;
+      background: linear-gradient(180deg, #3a2a1b, #21170f);
+      color: var(--brass-light);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .reroll-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .reroll-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* 初期機関（機体）選択 UI */
+    .chassis-section {
+      margin: 10px 0 14px;
+      text-align: left;
+    }
+
+    .chassis-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brass-light);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .chassis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .chassis-btn {
+      background: linear-gradient(180deg, rgba(45, 33, 23, 0.95), rgba(20, 14, 10, 0.96));
+      border: 1.5px solid #5e4427;
+      border-radius: 10px;
+      padding: 8px 6px;
+      color: var(--steam);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+    }
+
+    .chassis-btn.active {
+      border-color: var(--aether);
+      box-shadow: 0 0 12px rgba(76, 232, 255, 0.35), inset 0 0 8px rgba(76, 232, 255, 0.16);
+      background: linear-gradient(180deg, rgba(58, 43, 28, 0.98), rgba(24, 19, 14, 0.98));
+    }
+
+    .chassis-btn:active {
+      transform: scale(0.96);
+    }
+
+    .chassis-btn .c-ico {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .chassis-btn .c-name {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brass-light);
+    }
+
+    .chassis-btn .c-sub {
+      margin-top: 2px;
+      font-size: 9.5px;
+      line-height: 1.25;
+      color: #cbbba8;
+    }
+
+    /* リザルト画面の最終ビルド一覧 */
+    .result-build {
+      margin: 8px 0 14px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(13, 9, 7, 0.72);
+      border: 1px solid #533b22;
+      text-align: left;
+    }
+
+    .result-build-head {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brass-light);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .result-build-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .build-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(38, 28, 19, 0.92);
+      border: 1px solid rgba(200, 150, 67, 0.55);
+      color: var(--steam);
+    }
+
+    .build-chip.evo {
+      background: linear-gradient(90deg, rgba(120, 74, 20, 0.95), rgba(74, 42, 12, 0.95));
+      border-color: #ffe07d;
+      color: #fff1bf;
+    }
+
     .skill-icon {
       width: 44px;
       height: 44px;
@@ -610,11 +753,31 @@
             </div>
           </div>
 
+          <div class="chassis-section">
+            <div class="chassis-label">⚙ 出撃機関を選択</div>
+            <div class="chassis-grid" id="chassis-grid">
+              <button type="button" class="chassis-btn active" data-chassis="mk1">
+                <div class="c-ico">⚙</div>
+                <div class="c-name">MK-I 標準</div>
+                <div class="c-sub">バランス型<br />リロール4回</div>
+              </button>
+              <button type="button" class="chassis-btn" data-chassis="mk2">
+                <div class="c-ico">🔥</div>
+                <div class="c-name">MK-II 双発</div>
+                <div class="c-sub">初期2球発射<br />手数特化</div>
+              </button>
+              <button type="button" class="chassis-btn" data-chassis="mk3">
+                <div class="c-ico">🪚</div>
+                <div class="c-name">MK-III 鋸刃</div>
+                <div class="c-sub">初期ノコギリ<br />ジャスト強化</div>
+              </button>
+            </div>
+          </div>
+
           <div class="controls-hint">
             <strong>【スマホ片手・両手操作】</strong><br />
-            ・画面左／右タップで左右フリッパー作動<br />
-            ・中央付近タップで<strong>両フリッパー同時作動</strong><br />
-            ・押したまま<strong>左右ドラッグで台座を微調整</strong><br />
+            ・画面左／右タップで左右フリッパー作動（先端で<strong>ジャスト打ち返し</strong>！）<br />
+            ・中央付近タップで<strong>両フリッパー同時作動</strong>／左右ドラッグで台座微調整<br />
             <strong>【PC操作】</strong> `←` `→` / `A` `D` / `Space`（同時）、`Q` `E`で台座移動
           </div>
 
@@ -631,6 +794,7 @@
             <p class="upgrade-sub" id="upgrade-sub">レベルアップ！強化モジュールを1つ組み込んでください</p>
           </div>
           <div id="skill-choices" class="skill-choices"></div>
+          <button id="btn-reroll" class="reroll-btn" type="button">🎲 候補をリロール（残り 3 回）</button>
         </div>
       </div>
 
@@ -680,6 +844,14 @@
               <div class="k">BEST COMBO</div>
               <div class="v" id="go-best-combo">0</div>
             </div>
+          </div>
+
+          <div class="result-build">
+            <div class="result-build-head">
+              <span>FINAL BUILD</span>
+              <span id="go-chassis-name">MK-I 標準</span>
+            </div>
+            <div id="go-build-list" class="result-build-list"></div>
           </div>
 
           <button id="btn-retry" class="primary-btn" type="button">⚙ 蒸気再点火（即リトライ）</button>
@@ -746,6 +918,10 @@
       const gameoverModal = document.getElementById("gameover-modal");
       const skillChoicesEl = document.getElementById("skill-choices");
       const upgradeSubEl = document.getElementById("upgrade-sub");
+      const btnReroll = document.getElementById("btn-reroll");
+      const chassisGrid = document.getElementById("chassis-grid");
+      const goChassisName = document.getElementById("go-chassis-name");
+      const goBuildList = document.getElementById("go-build-list");
 
       // ============================================================
       // セーブデータ（localStorage）
@@ -1155,7 +1331,7 @@
           icon: "🌋",
           maxLv: 5,
           desc: (nextLv) =>
-            `5秒ごとに蒸気ショットガン${Math.min(12, 7 + nextLv)}発を一斉発射！（テスラ・ボイラー爆発が連鎖）`,
+            `圧力満タンで蒸気ショットガン${Math.min(12, 7 + nextLv)}発を一斉発射！（フリッパー操作で圧力チャージ加速＆スキル連鎖）`,
         },
         {
           id: "overflow",
@@ -1164,6 +1340,69 @@
           maxLv: 5,
           desc: (nextLv) =>
             `20コンボごとに全体衝撃波＋${(4.2 + nextLv * 0.9).toFixed(1)}秒フィーバー（全ボール加速＆巨大化）！`,
+        },
+      ];
+
+      // ============================================================
+      // 初期機関（機体）定義（全3種）
+      // ============================================================
+      const CHASSIS = {
+        mk1: {
+          id: "mk1",
+          name: "MK-I 標準機関",
+          startBalls: 1,
+          dmgMult: 1.0,
+          rerolls: 4,
+          justThreshold: 0.52,
+          startSkills: {},
+        },
+        mk2: {
+          id: "mk2",
+          name: "MK-II 双発シリンダー",
+          startBalls: 2,
+          dmgMult: 0.86,
+          rerolls: 3,
+          justThreshold: 0.52,
+          startSkills: { multicylinder: 1 },
+        },
+        mk3: {
+          id: "mk3",
+          name: "MK-III 鋸刃ブレード",
+          startBalls: 1,
+          dmgMult: 1.0,
+          rerolls: 3,
+          justThreshold: 0.38, // ジャストフリップ判定が広い
+          startSkills: { grinder: 1 },
+        },
+      };
+
+      // ============================================================
+      // シナジー進化モジュール定義（2スキルがLv.2以上で候補に出現）
+      // ============================================================
+      const EVOLUTIONS = [
+        {
+          id: "evo_prism_coil",
+          name: "★進化：プリズム・コイル",
+          shortName: "プリズム・コイル",
+          icon: "🌩",
+          req: ["tesla", "prism"],
+          desc: "プリズム間に常時レーザー電撃を張り接触敵を焼き切る＋分裂球が常時帯電！",
+        },
+        {
+          id: "evo_shock_press",
+          name: "★進化：ショック・プレス",
+          shortName: "ショック・プレス",
+          icon: "💥",
+          req: ["boiler", "piston"],
+          desc: "ボイラー爆発が極大化し威力+55%＆周囲の敵をまとめて大きく押し戻す！",
+        },
+        {
+          id: "evo_steam_barrage",
+          name: "★進化：スチーム・バラージ",
+          shortName: "スチーム・バラージ",
+          icon: "🚀",
+          req: ["autovalve", "turret"],
+          desc: "オート・バルブ解放時、敵を追尾する高圧ホーミング蒸気弾を一斉発射！",
         },
       ];
 
@@ -1199,6 +1438,7 @@
       // ============================================================
       const state = {
         mode: "title", // title | playing | upgrade | paused | gameover
+        chassisId: "mk1",
         score: 0,
         wave: 1,
         combo: 0,
@@ -1208,8 +1448,11 @@
         exp: 0,
         expNeeded: 28,
         pendingLevelUps: 0,
+        pendingBonusTitle: "",
 
         skills: Object.create(null), // id -> level
+        evolutions: new Set(),       // 取得済み進化ID
+        rerollsLeft: 4,
         totalBallQuota: 1,           // 獲得したボール数（MAX_BALLS超えは融合tierへ）
         fusionPower: 0,              // 上限超過による合体強化回数
         launchQueue: 0,
@@ -1218,17 +1461,20 @@
         waveTimer: 0,
         descentSpeed: 10.5,          // 敵の降下速度（px/s）
         shake: 0,
+        hitstop: 0,                  // ジャスト打ち返し・大爆発時の短いヒットストップ
         flashAlpha: 0,
         dangerPulse: 0,
         time: 0,
 
         // 新スキル用タイマー＆状態
-        valveTimer: 0,               // オート・バルブ5秒タイマー
+        valveTimer: 0,               // オート・バルブ圧力ゲージ（0..5.0）
         feverTimer: 0,               // エーテル・オーバーフロー フィーバー残り時間
         feverMax: 1,
         lastOverflowMilestone: 0,    // 最後に発動した20の倍数コンボ
         overflowPending: 0,          // 安全な非再帰発動キュー
         grinderHitCooldown: new Map(), // ギア・グラインダーの敵別ヒット間隔
+        coilTick: 0,                 // 進化プリズム・コイルのビームダメージ間隔
+        touchGlow: { left: 0, center: 0, right: 0 }, // 操作ゾーン発光フィードバック
 
         // フリッパー & 台座状態
         carriageX: 0,                // -CARRIAGE_MAX_SHIFT .. +CARRIAGE_MAX_SHIFT
@@ -1481,6 +1727,14 @@
         return Math.min(24, base * (isClone ? 0.68 : 1.0) * feverScale);
       }
 
+      function hasEvo(id) {
+        return state.evolutions.has(id);
+      }
+
+      function getChassis() {
+        return CHASSIS[state.chassisId] || CHASSIS.mk1;
+      }
+
       function createBall(x, y, vx, vy, tier = 0, opts = {}) {
         const isClone = Boolean(opts.isClone);
         const cloneLife = opts.cloneLife || 0;
@@ -1493,6 +1747,7 @@
           tier,               // 0: 真鍮球, 1+: 合体灼熱コア巨大球
           ocMult: opts.ocMult || 1.0,        // オーバークロック倍率
           heated: opts.heated || 0,          // フリッパー打ち返し灼熱チャージ（秒）
+          justShot: opts.justShot || 0,      // ジャストフリップ超強化状態（秒）
           chargedBlade: opts.chargedBlade || 0, // ギア・グラインダー炎上＆電撃付与（秒）
           isClone,            // プリズム分裂による一過性の残像ミニボール
           cloneLife,
@@ -1504,13 +1759,14 @@
         };
       }
 
-      function launchBallFromBoiler(tierOverride = null) {
+      function launchBallFromBoiler(tierOverride = null, isInitial = false) {
         const cx = WORLD_W * 0.5 + state.carriageX * 0.4;
         const side = Math.random() < 0.5 ? -1 : 1;
         const x = clamp(cx + side * rand(32, 85), WALL_THICK + 28, WORLD_W - WALL_THICK - 28);
         const y = FLIPPER_Y - 22;
         const angle = -Math.PI * 0.5 + rand(-0.34, 0.34);
-        const speed = 640 + skillLv("overclock") * 18;
+        // 落下からの自動再射出は控えめ初速＆灼熱なし（フリッパーで打ち返す価値を高める）
+        const speed = isInitial ? 640 : 485 + skillLv("overclock") * 10;
 
         // 合体強化分を正規ボールのtierへ配分
         let tier = tierOverride !== null ? tierOverride : 0;
@@ -1522,7 +1778,7 @@
         }
 
         const ball = createBall(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, tier);
-        ball.heated = 1.4;
+        ball.heated = isInitial ? 1.2 : 0;
         state.balls.push(ball);
 
         spawnParticles(x, y + 10, 10, {
@@ -1564,13 +1820,13 @@
         const stepX = usableW / (cols - 1);
         const baseY = TOP_SAFE + 24;
 
-        // ウェーブHPスケーリング（気持ちよくインフレと釣り合う設計）
-        const baseHp = Math.round(18 + waveNum * 11 + Math.pow(waveNum, 1.48) * 3.8);
+        // ウェーブHPスケーリング（後半も放置を許さず手応えを維持）
+        const baseHp = Math.round(18 + waveNum * 12 + Math.pow(waveNum, 1.54) * 4.2);
         const isBossWave = waveNum % 3 === 0;
 
         if (isBossWave) {
           // 大型タイタンギア（ボス）＋護衛2体
-          const bossHp = Math.round(baseHp * 4.4);
+          const bossHp = Math.round(baseHp * 4.6);
           state.enemies.push({
             id: Math.random(),
             kind: "titan",
@@ -1584,15 +1840,15 @@
             rotSpeed: 0.75,
             flash: 0,
             hitSquash: 0,
-            expValue: 32 + waveNum * 7,
-            scoreValue: 450 + waveNum * 80,
+            expValue: 34 + waveNum * 7,
+            scoreValue: 500 + waveNum * 90,
           });
 
           [-1, 1].forEach((dir) => {
             const hp = Math.round(baseHp * 1.15);
             state.enemies.push({
               id: Math.random(),
-              kind: "prism",
+              kind: waveNum >= 6 && dir === 1 ? "armor" : "prism",
               shape: "circle",
               x: WORLD_W * 0.5 + dir * 130,
               y: baseY + 16,
@@ -1604,16 +1860,17 @@
               flash: 0,
               hitSquash: 0,
               expValue: 14 + Math.floor(waveNum * 2.4),
-              scoreValue: 150 + waveNum * 25,
+              scoreValue: 160 + waveNum * 25,
             });
           });
           spawnDamageText(WORLD_W * 0.5, TOP_SAFE + 68, `⚠ WAVE ${waveNum} TITAN GEAR!`, "#ff8a3d", 1.2);
           return;
         }
 
-        // 通常ウェーブ：ランダムに3〜5体配置
+        // 通常ウェーブ：ランダムに3〜5体配置（Wave2以降ボム・Wave3以降アーマー出現）
         const count = Math.min(cols, 3 + Math.floor(waveNum / 3) + (Math.random() < 0.45 ? 1 : 0));
         const indices = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, count);
+        let spawnedBomb = false;
 
         for (const col of indices) {
           const roll = Math.random();
@@ -1625,18 +1882,33 @@
           let hpMult = 1.0;
           let expMult = 1.0;
 
-          if (roll > 0.72) {
+          if (waveNum >= 2 && !spawnedBomb && roll < 0.18) {
+            // ボム・ボイラー：撃破で周囲を巻き込む大連鎖爆発！
+            kind = "bomb";
+            shape = "circle";
+            r = 21;
+            hpMult = 0.78;
+            expMult = 1.1;
+            spawnedBomb = true;
+          } else if (waveNum >= 3 && roll > 0.78) {
+            // アーマー・ギア：前面（下側）装甲持ち。回り込み・貫通・爆発が有効！
+            kind = "armor";
+            shape = "circle";
+            r = 23;
+            hpMult = 1.32;
+            expMult = 1.45;
+          } else if (roll > 0.6) {
             kind = "prism";
             shape = "circle";
             r = 22;
             hpMult = 1.25;
-            expMult = 1.65;
-          } else if (roll > 0.38) {
+            expMult = 1.6;
+          } else if (roll > 0.32) {
             kind = "block";
             shape = "rect";
             w = 48;
             h = 38;
-            hpMult = 1.4;
+            hpMult = 1.42;
             expMult = 1.15;
           }
 
@@ -1657,7 +1929,7 @@
             flash: 0,
             hitSquash: 0,
             expValue: Math.round((9 + waveNum * 2.1) * expMult),
-            scoreValue: Math.round((90 + waveNum * 18) * hpMult),
+            scoreValue: Math.round((95 + waveNum * 18) * hpMult),
           });
         }
       }
@@ -1673,9 +1945,19 @@
           isCrit = false,
           pushUp = 0,
           fromBullet = false,
+          ignoreArmor = false,
+          hitNy = 0,
         } = options;
 
-        const dmg = Math.max(1, Math.round(rawDamage));
+        // アーマー・ギアの前面（下側）装甲軽減判定
+        let finalRaw = rawDamage * getChassis().dmgMult;
+        let guarded = false;
+        if (enemy.kind === "armor" && !ignoreArmor && hitNy > 0.25) {
+          finalRaw *= 0.4;
+          guarded = true;
+        }
+
+        const dmg = Math.max(1, Math.round(finalRaw));
         enemy.hp -= dmg;
         enemy.flash = 1.0;
         enemy.hitSquash = 1.0;
@@ -1706,9 +1988,15 @@
         state.score += Math.round(dmg * 1.5 * comboBonus);
 
         // ダメージポップアップ＆火花
-        spawnDamageText(enemy.x, enemy.y - 10, dmg, isCrit ? "#ff9838" : color, isCrit ? 1.18 : 0.95);
+        spawnDamageText(
+          enemy.x,
+          enemy.y - 10,
+          guarded ? `${dmg}🛡` : dmg,
+          guarded ? "#a7b4c2" : isCrit ? "#ff9838" : color,
+          guarded ? 0.85 : isCrit ? 1.18 : 0.95
+        );
         spawnParticles(sourceX, sourceY, fromBullet ? 3 : 6, {
-          color: isCrit ? "#ff6e27" : "#ffd278",
+          color: guarded ? "#b8c7d9" : isCrit ? "#ff6e27" : "#ffd278",
           speedMin: 55,
           speedMax: 165,
           sizeMin: 1.8,
@@ -1717,14 +2005,14 @@
           lifeMax: 0.34,
         });
 
-        audio.playMetalHit(state.combo, isCrit);
+        audio.playMetalHit(guarded ? 0 : state.combo, isCrit);
         if (state.combo >= 8) {
           addShake(Math.min(5.5, 1.4 + state.combo * 0.09));
         }
 
         // スキル追加効果の発動
         if (allowProcs) {
-          // 1. テスラアーク（連鎖電撃）
+          // 1. テスラアーク（連鎖電撃：装甲貫通）
           const teslaLv = skillLv("tesla");
           if (teslaLv > 0) {
             const chainMax = teslaLv + 1;
@@ -1748,6 +2036,7 @@
               spawnArc(prev.x, prev.y, best.x, best.y);
               damageEnemy(best, chainDmg, best.x, best.y, {
                 allowProcs: false,
+                ignoreArmor: true,
                 color: "#6ef3ff",
               });
               prev = best;
@@ -1755,14 +2044,15 @@
             if (visited.size > 1) audio.playTesla();
           }
 
-          // 2. ボイラー爆発（範囲蒸気爆発）
+          // 2. ボイラー爆発（範囲蒸気爆発：装甲貫通）
           const boilerLv = skillLv("boiler");
           if (boilerLv > 0) {
             const chance = Math.min(0.75, 0.22 + boilerLv * 0.09);
             if (Math.random() < chance) {
-              const radius = 62 + boilerLv * 12;
-              const blastDmg = rawDamage * (0.75 + boilerLv * 0.25);
-              triggerSteamBlast(enemy.x, enemy.y, radius, blastDmg);
+              const hasPress = hasEvo("evo_shock_press");
+              const radius = (62 + boilerLv * 12) * (hasPress ? 1.32 : 1.0);
+              const blastDmg = rawDamage * (0.75 + boilerLv * 0.25) * (hasPress ? 1.55 : 1.0);
+              triggerSteamBlast(enemy.x, enemy.y, radius, blastDmg, hasPress);
             }
           }
         }
@@ -1773,8 +2063,8 @@
         }
       }
 
-      function triggerSteamBlast(x, y, radius, damage) {
-        spawnRing(x, y, radius, "#efe9dc", 5);
+      function triggerSteamBlast(x, y, radius, damage, shockPress = false) {
+        spawnRing(x, y, radius, shockPress ? "#ffe07d" : "#efe9dc", shockPress ? 6 : 5);
         spawnRing(x, y, radius * 0.72, "#ff8c38", 3);
         spawnParticles(x, y, 12, {
           color: "#efe9dc",
@@ -1794,16 +2084,23 @@
           sizeMin: 2,
           sizeMax: 4.5,
         });
-        addShake(5.5);
-        audio.playSteamBlast(false);
+        addShake(shockPress ? 7.5 : 5.5);
+        audio.playSteamBlast(shockPress);
 
         for (const other of state.enemies) {
           if (other.hp <= 0) continue;
           const d = Math.hypot(other.x - x, other.y - y);
           if (d <= radius + (other.r || 24)) {
+            let push = 0;
+            if (shockPress) {
+              const enBottom = other.y + (other.shape === "circle" ? other.r : other.h * 0.5);
+              push = (14 + skillLv("piston") * 3.5) * (enBottom >= DEADLINE_Y - 145 ? 2 : 1);
+            }
             damageEnemy(other, damage, other.x, other.y, {
               allowProcs: false,
-              color: "#ffb169",
+              ignoreArmor: true,
+              color: shockPress ? "#ffe07d" : "#ffb169",
+              pushUp: push,
             });
           }
         }
@@ -1811,12 +2108,18 @@
 
       function onEnemyDestroyed(enemy) {
         const isBoss = enemy.kind === "titan";
+        const isBomb = enemy.kind === "bomb";
         state.score += Math.round(enemy.scoreValue * (1 + Math.min(3, state.combo * 0.03)));
 
         // 歯車片・火花・蒸気パーティクル放出
-        spawnGearDebris(enemy.x, enemy.y, isBoss ? 12 : 5, enemy.kind === "prism" ? "#cf7c46" : "#d8a44e");
-        spawnParticles(enemy.x, enemy.y, isBoss ? 22 : 11, {
-          color: "#ff9b3d",
+        spawnGearDebris(
+          enemy.x,
+          enemy.y,
+          isBoss ? 12 : 5,
+          isBomb ? "#ff5c26" : enemy.kind === "prism" ? "#cf7c46" : "#d8a44e"
+        );
+        spawnParticles(enemy.x, enemy.y, isBoss ? 22 : isBomb ? 18 : 11, {
+          color: isBomb ? "#ff4e1a" : "#ff9b3d",
           speedMin: 70,
           speedMax: 230,
           sizeMin: 2.5,
@@ -1831,9 +2134,41 @@
           gravity: -40,
           type: "steam",
         });
-        spawnRing(enemy.x, enemy.y, isBoss ? 86 : 44, isBoss ? "#4ce8ff" : "#f2cf7e", isBoss ? 6 : 3);
-        addShake(isBoss ? 11 : 4.2);
-        audio.playSteamBlast(isBoss);
+        spawnRing(enemy.x, enemy.y, isBoss ? 92 : isBomb ? 135 : 44, isBoss ? "#4ce8ff" : isBomb ? "#ff5226" : "#f2cf7e", isBoss || isBomb ? 6 : 3);
+        addShake(isBoss ? 12 : isBomb ? 8.5 : 4.2);
+        audio.playSteamBlast(isBoss || isBomb);
+
+        // ボム・ボイラー撃破時：周囲を巻き込む大連鎖爆発！
+        if (isBomb) {
+          state.hitstop = Math.max(state.hitstop, 0.022);
+          spawnDamageText(enemy.x, enemy.y - 18, "💥 BOILER CHAIN!", "#ff7538", 1.15);
+          const blastDmg = Math.round(enemy.maxHp * 1.85);
+          for (const other of state.enemies) {
+            if (other === enemy || other.hp <= 0) continue;
+            if (Math.hypot(other.x - enemy.x, other.y - enemy.y) <= 138 + (other.r || 24)) {
+              damageEnemy(other, blastDmg, other.x, other.y, {
+                allowProcs: false,
+                ignoreArmor: true,
+                color: "#ff8c42",
+                isCrit: true,
+                pushUp: 16,
+              });
+            }
+          }
+        }
+
+        // タイタン・ギア（ボス）撃破報酬：確定ボーナス強化＋全体押し戻し＋ヒットストップ！
+        if (isBoss) {
+          state.hitstop = Math.max(state.hitstop, 0.042);
+          spawnDamageText(enemy.x, enemy.y - 24, "★ TITAN CORE BONUS!", "#ffe07d", 1.28);
+          for (const other of state.enemies) {
+            if (other !== enemy && other.hp > 0) {
+              other.y = Math.max(TOP_SAFE + 24, other.y - 34);
+            }
+          }
+          state.pendingLevelUps += 1;
+          state.pendingBonusTitle = "★ タイタン撃破報酬！特別強化モジュールを選択してください";
+        }
 
         // エーテル結晶ドロップ（蒸気マグネットで増量）
         const magLv = skillLv("magnet");
@@ -1843,7 +2178,7 @@
       }
 
       // ============================================================
-      // レベルアップ & 3択スキル選択モーダル
+      // レベルアップ & 3択スキル選択モーダル（進化＋リロール対応）
       // ============================================================
       function gainExp(amount) {
         state.exp += amount;
@@ -1858,40 +2193,95 @@
         }
       }
 
+      function getReadyEvolutions() {
+        return EVOLUTIONS.filter(
+          (ev) => !hasEvo(ev.id) && ev.req.every((reqId) => skillLv(reqId) >= 2)
+        );
+      }
+
+      function renderUpgradeChoices() {
+        const readyEvos = getReadyEvolutions();
+        const available = SKILLS.filter((s) => skillLv(s.id) < s.maxLv);
+        const pool = available.length >= 3 ? available : SKILLS;
+
+        // 進化条件を満たしている場合、先頭枠に進化モジュールを優先出現
+        const picks = [];
+        if (readyEvos.length > 0) {
+          const evo = readyEvos[Math.floor(Math.random() * readyEvos.length)];
+          picks.push({ isEvo: true, data: evo });
+        }
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        for (const sk of shuffled) {
+          if (picks.length >= 3) break;
+          picks.push({ isEvo: false, data: sk });
+        }
+
+        skillChoicesEl.innerHTML = "";
+        picks.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          if (item.isEvo) {
+            const ev = item.data;
+            btn.className = "skill-card evolution";
+            btn.innerHTML = `
+              <div class="skill-icon">${ev.icon}</div>
+              <div class="skill-body">
+                <div class="skill-head">
+                  <span class="skill-name">${ev.name}</span>
+                  <span class="skill-lv">EVOLUTION</span>
+                </div>
+                <div class="skill-desc">${ev.desc}</div>
+              </div>
+            `;
+            btn.addEventListener("click", () => selectEvolution(ev.id));
+          } else {
+            const sk = item.data;
+            const curLv = skillLv(sk.id);
+            const nextLv = curLv + 1;
+            btn.className = "skill-card";
+            btn.innerHTML = `
+              <div class="skill-icon">${sk.icon}</div>
+              <div class="skill-body">
+                <div class="skill-head">
+                  <span class="skill-name">${sk.name}</span>
+                  <span class="skill-lv">${curLv === 0 ? "NEW" : `LV.${curLv} → ${nextLv}`}</span>
+                </div>
+                <div class="skill-desc">${sk.desc(nextLv)}</div>
+              </div>
+            `;
+            btn.addEventListener("click", () => selectSkill(sk.id));
+          }
+          skillChoicesEl.appendChild(btn);
+        });
+
+        btnReroll.textContent = `🎲 候補をリロール（残り ${state.rerollsLeft} 回）`;
+        btnReroll.disabled = state.rerollsLeft <= 0;
+      }
+
       function openUpgradeModal() {
         state.mode = "upgrade";
         state.pendingLevelUps = Math.max(0, state.pendingLevelUps - 1);
         audio.playLevelUp();
 
-        // まだ最大レベルに達していないスキルを優先抽出
-        const available = SKILLS.filter((s) => skillLv(s.id) < s.maxLv);
-        const pool = available.length >= 3 ? available : SKILLS;
-        const picks = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+        upgradeSubEl.textContent =
+          state.pendingBonusTitle ||
+          `機関LV.${state.level} 到達！強化モジュールを1つ組み込んでください`;
+        state.pendingBonusTitle = "";
 
-        upgradeSubEl.textContent = `機関LV.${state.level} 到達！強化モジュールを1つ組み込んでください`;
-        skillChoicesEl.innerHTML = "";
-
-        picks.forEach((sk) => {
-          const curLv = skillLv(sk.id);
-          const nextLv = curLv + 1;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "skill-card";
-          btn.innerHTML = `
-            <div class="skill-icon">${sk.icon}</div>
-            <div class="skill-body">
-              <div class="skill-head">
-                <span class="skill-name">${sk.name}</span>
-                <span class="skill-lv">${curLv === 0 ? "NEW" : `LV.${curLv} → ${nextLv}`}</span>
-              </div>
-              <div class="skill-desc">${sk.desc(nextLv)}</div>
-            </div>
-          `;
-          btn.addEventListener("click", () => selectSkill(sk.id));
-          skillChoicesEl.appendChild(btn);
-        });
-
+        renderUpgradeChoices();
         upgradeModal.classList.remove("hidden");
+      }
+
+      function selectEvolution(evoId) {
+        state.evolutions.add(evoId);
+        audio.playLevelUp();
+        renderSkillStrip();
+        upgradeModal.classList.add("hidden");
+        if (state.pendingLevelUps > 0) {
+          openUpgradeModal();
+        } else {
+          state.mode = "playing";
+        }
       }
 
       function selectSkill(id) {
@@ -1992,7 +2382,7 @@
               cloneLife: life,
               ocMult: ball.ocMult,
               heated: ball.heated,
-              chargedBlade: ball.chargedBlade,
+              chargedBlade: hasEvo("evo_prism_coil") ? Math.max(ball.chargedBlade, life) : ball.chargedBlade,
             }
           );
           state.balls.push(clone);
@@ -2045,36 +2435,38 @@
         }
       }
 
-      // オート・バルブ：5秒ごとに盤面下部から蒸気ショットガン（8〜12発）を一斉発射
+      // オート・バルブ：圧力満タンで蒸気ショットガン（8〜12発）を一斉発射
       function triggerAutoValve() {
         const lv = skillLv("autovalve");
         if (lv <= 0) return;
 
-        const count = Math.min(12, 7 + lv);
+        const isBarrage = hasEvo("evo_steam_barrage");
+        const count = Math.min(isBarrage ? 14 : 12, (isBarrage ? 9 : 7) + lv);
         const originX = WORLD_W * 0.5 + state.carriageX * 0.35;
         const originY = FLIPPER_Y - 18;
-        const dmg = (13 + lv * 5 + state.wave * 1.8) * (1 + skillLv("piston") * 0.22);
+        const dmg = (13 + lv * 5 + state.wave * 1.8) * (1 + skillLv("piston") * 0.22) * (isBarrage ? 1.25 : 1.0);
 
         for (let i = 0; i < count; i++) {
           if (state.bullets.length >= MAX_BULLETS) state.bullets.shift();
           const t = count === 1 ? 0.5 : i / (count - 1);
           const ang = -Math.PI * 0.5 + (t - 0.5) * 1.18 + rand(-0.04, 0.04);
-          const spd = rand(660, 770);
+          const spd = rand(640, 760);
           state.bullets.push({
             x: originX + (t - 0.5) * 34,
             y: originY,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd,
-            r: 5.2,
+            r: isBarrage ? 5.8 : 5.2,
             dmg,
-            life: 1.5,
+            life: isBarrage ? 2.1 : 1.5,
             allowProcs: true,   // テスラアーク・ボイラー爆発が連鎖！
-            color: "#ff9b3d",
-            coreColor: "#fff4d1",
+            homing: isBarrage,  // 進化スチーム・バラージ：敵を自動追尾！
+            color: isBarrage ? "#ffe07d" : "#ff9b3d",
+            coreColor: "#fff8db",
           });
         }
 
-        spawnRing(originX, originY, 72, "#efe9dc", 5);
+        spawnRing(originX, originY, isBarrage ? 96 : 72, isBarrage ? "#ffe07d" : "#efe9dc", 5);
         spawnParticles(originX, originY, 14, {
           color: "#efe9dc",
           speedMin: 40,
@@ -2084,9 +2476,9 @@
           gravity: -70,
           type: "steam",
         });
-        spawnDamageText(originX, originY - 26, "💨 STEAM RUSH!", "#ffd48a", 1.1);
+        spawnDamageText(originX, originY - 26, isBarrage ? "🚀 STEAM BARRAGE!" : "💨 STEAM RUSH!", "#ffd48a", 1.15);
         addShake(4.8);
-        audio.playSteamBlast(false);
+        audio.playSteamBlast(isBarrage);
       }
 
       // エーテル・オーバーフロー：20コンボ節目の全体衝撃波＋フィーバー発動
@@ -2122,6 +2514,7 @@
           spawnArc(WORLD_W * 0.5, WORLD_H * 0.45, en.x, en.y);
           damageEnemy(en, waveDmg, en.x, en.y, {
             allowProcs: false,
+            ignoreArmor: true,
             color: "#6ef3ff",
             isCrit: true,
             pushUp: push,
@@ -2131,6 +2524,15 @@
 
       function renderSkillStrip() {
         skillStrip.innerHTML = "";
+        for (const ev of EVOLUTIONS) {
+          if (!hasEvo(ev.id)) continue;
+          const pill = document.createElement("div");
+          pill.className = "skill-pill";
+          pill.style.borderColor = "#ffe07d";
+          pill.style.background = "rgba(92, 58, 16, 0.92)";
+          pill.innerHTML = `${ev.icon}<span class="lv" style="color:#ffe27a;">★</span>`;
+          skillStrip.appendChild(pill);
+        }
         for (const sk of SKILLS) {
           const lv = skillLv(sk.id);
           if (lv <= 0) continue;
@@ -2174,6 +2576,7 @@
       // ゲーム開始・リセット・ゲームオーバー
       // ============================================================
       function resetGame() {
+        const ch = getChassis();
         state.score = 0;
         state.wave = 1;
         state.combo = 0;
@@ -2183,16 +2586,23 @@
         state.exp = 0;
         state.expNeeded = 28;
         state.pendingLevelUps = 0;
+        state.pendingBonusTitle = "";
 
         state.skills = Object.create(null);
-        state.totalBallQuota = 1;
+        for (const [k, v] of Object.entries(ch.startSkills)) {
+          state.skills[k] = v;
+        }
+        state.evolutions.clear();
+        state.rerollsLeft = ch.rerolls;
+        state.totalBallQuota = ch.startBalls;
         state.fusionPower = 0;
-        state.launchQueue = 1;
-        state.launchTimer = 0.15;
+        state.launchQueue = 0;
+        state.launchTimer = 0;
 
         state.waveTimer = 5.5;
         state.descentSpeed = 10.5;
         state.shake = 0;
+        state.hitstop = 0;
         state.flashAlpha = 0;
         state.dangerPulse = 0;
 
@@ -2202,6 +2612,8 @@
         state.lastOverflowMilestone = 0;
         state.overflowPending = 0;
         state.grinderHitCooldown.clear();
+        state.coilTick = 0;
+        state.touchGlow = { left: 0, center: 0, right: 0 };
 
         state.carriageX = 0;
         state.targetCarriageX = 0;
@@ -2221,6 +2633,11 @@
         state.arcs = [];
         state.bullets = [];
         state.rings = [];
+
+        // 初期ボールを勢いよく発射
+        for (let i = 0; i < ch.startBalls; i++) {
+          launchBallFromBoiler(null, true);
+        }
 
         renderSkillStrip();
         spawnWave(1);
@@ -2256,6 +2673,34 @@
         document.getElementById("go-best-wave").textContent = saveData.bestWave;
         document.getElementById("go-best-combo").textContent = saveData.bestCombo;
 
+        // 最終ビルド一覧を描画
+        goChassisName.textContent = getChassis().name;
+        goBuildList.innerHTML = "";
+        let chipCount = 0;
+        for (const ev of EVOLUTIONS) {
+          if (!hasEvo(ev.id)) continue;
+          const chip = document.createElement("span");
+          chip.className = "build-chip evo";
+          chip.textContent = `${ev.icon} ${ev.shortName}`;
+          goBuildList.appendChild(chip);
+          chipCount++;
+        }
+        for (const sk of SKILLS) {
+          const lv = skillLv(sk.id);
+          if (lv <= 0) continue;
+          const chip = document.createElement("span");
+          chip.className = "build-chip";
+          chip.textContent = `${sk.icon} ${sk.name} Lv.${lv}`;
+          goBuildList.appendChild(chip);
+          chipCount++;
+        }
+        if (chipCount === 0) {
+          const empty = document.createElement("span");
+          empty.className = "build-chip";
+          empty.textContent = "強化モジュールなし";
+          goBuildList.appendChild(empty);
+        }
+
         updateTitleRecords();
         gameoverModal.classList.remove("hidden");
       }
@@ -2285,12 +2730,23 @@
       function updateGame(dt) {
         state.time += dt;
 
-        // 背景装飾歯車は常にゆっくり回転
+        // コンボやフィーバーに応じて背景装飾歯車の回転が加速
+        const gearBoost =
+          state.mode === "playing"
+            ? 1 + Math.min(2.4, state.combo * 0.045) + (state.feverTimer > 0 ? 1.2 : 0)
+            : 1;
         for (const g of BG_GEARS) {
-          g.angle += g.speed * dt;
+          g.angle += g.speed * gearBoost * dt;
         }
 
         if (state.mode !== "playing") return;
+
+        // ヒットストップ（ジャストフリップ・大爆発時の重みのある一瞬の溜め）
+        if (state.hitstop > 0) {
+          state.hitstop = Math.max(0, state.hitstop - dt);
+          if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 16);
+          return;
+        }
 
         // キーボードによる台座微調整
         if (input.keys.shiftLeft) {
@@ -2301,15 +2757,33 @@
         }
         state.carriageX += (state.targetCarriageX - state.carriageX) * Math.min(1, dt * 18);
 
-        // フリッパー押下統合判定
+        // フリッパー押下統合判定＆タッチゾーン発光フィードバック
         let wantLeft = input.keys.left || input.keys.both;
         let wantRight = input.keys.right || input.keys.both;
+        let zoneL = input.keys.left;
+        let zoneC = input.keys.both;
+        let zoneR = input.keys.right;
         for (const p of input.pointers.values()) {
-          if (p.side === "left" || p.side === "both") wantLeft = true;
-          if (p.side === "right" || p.side === "both") wantRight = true;
+          if (p.side === "left") { wantLeft = true; zoneL = true; }
+          else if (p.side === "right") { wantRight = true; zoneR = true; }
+          else if (p.side === "both") { wantLeft = true; wantRight = true; zoneC = true; }
         }
+        state.touchGlow.left = zoneL ? 1 : Math.max(0, state.touchGlow.left - dt * 5.5);
+        state.touchGlow.center = zoneC ? 1 : Math.max(0, state.touchGlow.center - dt * 5.5);
+        state.touchGlow.right = zoneR ? 1 : Math.max(0, state.touchGlow.right - dt * 5.5);
 
-        // 立ち上がりエッジで音＆蒸気噴射＆ガトリング弾＆ギア・グラインダー斬撃
+        // 立ち上がりエッジで音＆蒸気噴射＆ガトリング弾＆ギア・グラインダー＆蒸気ポンプ加速
+        const pumpAction = () => {
+          // 落下ボールの再射出をフリッパー操作で短縮（放置防止＆能動操作のご褒美）
+          if (state.launchQueue > 0) {
+            state.launchTimer = Math.max(0.05, state.launchTimer - 0.42);
+          }
+          // オート・バルブの圧力を能動操作でチャージ
+          if (skillLv("autovalve") > 0) {
+            state.valveTimer += 0.32;
+          }
+        };
+
         if (wantLeft && !state.leftPressed) {
           audio.playFlipper();
           state.leftFlipper.glow = 1;
@@ -2317,6 +2791,7 @@
           spawnParticles(g.px, g.py, 4, { color: "#efe9dc", speedMin: 20, speedMax: 70, sizeMin: 3, sizeMax: 6, gravity: -30, type: "steam" });
           fireFlipperTurret("left");
           triggerGrinderSlash("left", true);
+          pumpAction();
         }
         if (wantRight && !state.rightPressed) {
           audio.playFlipper();
@@ -2325,6 +2800,7 @@
           spawnParticles(g.px, g.py, 4, { color: "#efe9dc", speedMin: 20, speedMax: 70, sizeMin: 3, sizeMax: 6, gravity: -30, type: "steam" });
           fireFlipperTurret("right");
           triggerGrinderSlash("right", true);
+          pumpAction();
         }
         state.leftPressed = wantLeft;
         state.rightPressed = wantRight;
@@ -2341,12 +2817,36 @@
 
         if (state.turretCooldown > 0) state.turretCooldown -= dt;
 
-        // オート・バルブ：5秒ごとに蒸気ショットガンを一斉発射
+        // オート・バルブ：放置時はゆっくり(0.55x)、能動フリッパー操作で高速チャージ！
         if (skillLv("autovalve") > 0) {
-          state.valveTimer += dt;
+          state.valveTimer += dt * 0.55;
           if (state.valveTimer >= 5.0) {
             state.valveTimer -= 5.0;
             triggerAutoValve();
+          }
+        }
+
+        // 進化「プリズム・コイル」：プリズム間を繋ぐ常時レーザー電撃ダメージ
+        if (hasEvo("evo_prism_coil") && state.prisms.length >= 1) {
+          state.coilTick -= dt;
+          if (state.coilTick <= 0) {
+            state.coilTick = 0.24;
+            const pairs = getPrismCoilPairs();
+            const beamDmg = 10 + skillLv("tesla") * 6 + state.wave * 2.2;
+            for (const [a, b] of pairs) {
+              for (const en of state.enemies) {
+                if (en.hp <= 0) continue;
+                const cp = closestPointOnSegment(en.x, en.y, a.x, a.y, b.x, b.y);
+                const enR = en.shape === "circle" ? en.r : Math.max(en.w, en.h) * 0.5;
+                if (Math.hypot(en.x - cp.x, en.y - cp.y) <= enR + 10) {
+                  damageEnemy(en, beamDmg, cp.x, cp.y, {
+                    allowProcs: false,
+                    ignoreArmor: true,
+                    color: "#6ef3ff",
+                  });
+                }
+              }
+            }
           }
         }
 
@@ -2373,9 +2873,9 @@
         if (state.launchQueue > 0) {
           state.launchTimer -= dt;
           if (state.launchTimer <= 0) {
-            launchBallFromBoiler();
+            launchBallFromBoiler(null, false);
             state.launchQueue -= 1;
-            state.launchTimer = 0.28;
+            state.launchTimer = 0.45;
           }
         }
 
@@ -2411,6 +2911,24 @@
         updateEffects(dt);
 
         updateHUD();
+      }
+
+      function getPrismCoilPairs() {
+        const pairs = [];
+        if (state.prisms.length >= 2) {
+          for (let i = 0; i < state.prisms.length; i++) {
+            const a = state.prisms[i];
+            const b = state.prisms[(i + 1) % state.prisms.length];
+            if (i < (i + 1) % state.prisms.length || state.prisms.length === 3) {
+              pairs.push([a, b]);
+            }
+          }
+        } else if (state.prisms.length === 1) {
+          const p = state.prisms[0];
+          pairs.push([p, { x: WALL_THICK + 12, y: p.y }]);
+          pairs.push([p, { x: WORLD_W - WALL_THICK - 12, y: p.y }]);
+        }
+        return pairs;
       }
 
       function stepPhysics(dt) {
@@ -2452,6 +2970,7 @@
         for (let i = state.balls.length - 1; i >= 0; i--) {
           const b = state.balls[i];
           if (b.heated > 0) b.heated = Math.max(0, b.heated - dt);
+          if (b.justShot > 0) b.justShot = Math.max(0, b.justShot - dt);
           if (b.chargedBlade > 0) b.chargedBlade = Math.max(0, b.chargedBlade - dt);
           if (b.prismCooldown > 0 && !b.isClone) b.prismCooldown = Math.max(0, b.prismCooldown - dt);
 
@@ -2655,7 +3174,7 @@
             }
 
             if (hit) {
-              // ダメージ計算（基礎 + ピストン + 合体Tier + オーバークロック + 灼熱チャージ + フィーバー）
+              // ダメージ計算（基礎 + ピストン + 合体Tier + オーバークロック + 灼熱 + ジャスト + フィーバー）
               const pistonLv = skillLv("piston");
               const drillLv = skillLv("drill");
               const grinderLv = skillLv("grinder");
@@ -2663,8 +3182,10 @@
               let dmg = 12 * (1 + pistonLv * 0.32) * (1 + b.tier * 1.45) * b.ocMult;
               if (b.isClone) dmg *= 0.62 + prismLv * 0.06;
               if (isFever) dmg *= 1.25;
+              const isJust = b.justShot > 0;
               const isHeated = b.heated > 0;
-              if (isHeated) dmg *= 1.38;
+              if (isJust) dmg *= 2.05;
+              else if (isHeated) dmg *= 1.38;
               const isBladeCharged = b.chargedBlade > 0;
               if (isBladeCharged) dmg *= 1.25 + grinderLv * 0.08;
 
@@ -2705,6 +3226,7 @@
               const enBottom = en.y + (en.shape === "circle" ? en.r : en.h * 0.5);
               const nearDeadline = enBottom >= DEADLINE_Y - 145;
               let pushUp = pistonLv > 0 ? 5.0 + pistonLv * 2.6 + b.tier * 3 : 1.5;
+              if (isJust) pushUp += 6;
               if (pistonLv > 0 && nearDeadline) {
                 pushUp *= 2;
                 spawnRing(en.x, en.y, 38, "#ff9838", 3);
@@ -2712,8 +3234,10 @@
 
               damageEnemy(en, dmg, hitX, hitY, {
                 allowProcs: true,
-                isCrit: isHeated || b.tier > 0 || pierced || isBladeCharged,
+                isCrit: isJust || isHeated || b.tier > 0 || pierced || isBladeCharged,
                 pushUp,
+                hitNy: ny,
+                ignoreArmor: pierced || isJust, // 貫通弾・ジャスト弾はアーマー装甲をぶち抜く
               });
 
               // ギア・グラインダー帯電・炎上付与ボールの追加効果
@@ -2733,6 +3257,7 @@
                   spawnArc(en.x, en.y, nearest.x, nearest.y);
                   damageEnemy(nearest, dmg * 0.45, nearest.x, nearest.y, {
                     allowProcs: false,
+                    ignoreArmor: true,
                     color: "#6ef3ff",
                   });
                 }
@@ -2751,13 +3276,13 @@
             b.stuckTimer = 0;
           }
 
-          // センタードレイン（最下部落下）処理
+          // センタードレイン（最下部落下）処理：放置防止のため再射出は長め(1.85秒・操作で短縮可)
           if (b.y - b.r > WORLD_H + 16) {
             const wasClone = b.isClone;
             state.balls.splice(i, 1);
             if (!wasClone) {
               state.launchQueue += 1;
-              state.launchTimer = Math.max(state.launchTimer, 0.55);
+              state.launchTimer = Math.max(state.launchTimer, 1.85);
             }
             // 盤面上のボールが全落下したらコンボをリセット
             if (state.balls.length === 0) {
@@ -2801,12 +3326,30 @@
             b.vy -= bounce * Math.min(vn, 0) * ny;
 
             if (isSwingingUp) {
-              // 強力な上向き打ち返し（先端ほど強く、狙いやすい角度補正）
-              const tipPower = 0.72 + cp.t * 0.55;
+              // 強力な上向き打ち返し（先端付近のジャスト打ち返しでヒットストップ＆超強化！）
+              const isJustFlip = cp.t >= getChassis().justThreshold;
+              const tipPower = (isJustFlip ? 0.94 : 0.72) + cp.t * 0.55;
               const aimX = (isLeft ? 1 : -1) * (cp.t - 0.42) * 320;
-              b.vx = clamp(b.vx * 0.55 + aimX + surfVx * 0.25, -520, 520);
-              b.vy = -Math.max(700 * tipPower, Math.abs(b.vy) + 260);
-              b.heated = 2.4; // 打ち返し灼熱ブースト付与
+              b.vx = clamp(b.vx * 0.55 + aimX + surfVx * 0.25, -560, 560);
+              b.vy = -Math.max(720 * tipPower, Math.abs(b.vy) + (isJustFlip ? 360 : 260));
+              b.heated = 2.6;
+
+              if (isJustFlip) {
+                b.justShot = 2.6;
+                state.hitstop = Math.max(state.hitstop, 0.024);
+                state.combo += 2;
+                state.comboTimer = 2.6;
+                if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+                if (skillLv("autovalve") > 0) state.valveTimer += 1.35;
+                spawnRing(cp.x, cp.y, 46, "#ffe07d", 4);
+                spawnDamageText(cp.x, cp.y - 18, "★ JUST FLIP!", "#ffe27a", 1.12);
+                spawnParticles(cp.x, cp.y, 12, { color: "#ffe07d", speedMin: 90, speedMax: 230 });
+                addShake(4.2);
+              } else {
+                if (skillLv("autovalve") > 0) state.valveTimer += 0.65;
+                spawnParticles(cp.x, cp.y, 8, { color: "#ff9b3d", speedMin: 70, speedMax: 190 });
+              }
+
               const grinderLv = skillLv("grinder");
               if (grinderLv > 0) {
                 b.chargedBlade = 3.2 + grinderLv * 0.6; // ギア・グラインダー：炎上・電撃付与
@@ -2814,8 +3357,7 @@
               }
               f.glow = 1.0;
 
-              spawnParticles(cp.x, cp.y, 8, { color: "#ff9b3d", speedMin: 70, speedMax: 190 });
-              audio.playMetalHit(Math.min(10, state.combo + 3), true);
+              audio.playMetalHit(Math.min(10, state.combo + (isJustFlip ? 5 : 3)), true);
             } else if (b.vy > -180) {
               // 静止フリッパー上で転がりやすく少し押し上げ
               b.vy -= 60;
@@ -2827,6 +3369,29 @@
       function updateBullets(dt) {
         for (let i = state.bullets.length - 1; i >= 0; i--) {
           const bul = state.bullets[i];
+
+          // 進化スチーム・バラージ：最寄りの敵へ滑らかに追尾
+          if (bul.homing && state.enemies.length > 0) {
+            let target = null;
+            let bestD = 340;
+            for (const en of state.enemies) {
+              if (en.hp <= 0) continue;
+              const d = Math.hypot(en.x - bul.x, en.y - bul.y);
+              if (d < bestD) {
+                bestD = d;
+                target = en;
+              }
+            }
+            if (target) {
+              const spd = Math.hypot(bul.vx, bul.vy) || 680;
+              const desiredVx = ((target.x - bul.x) / (bestD || 1)) * spd;
+              const desiredVy = ((target.y - bul.y) / (bestD || 1)) * spd;
+              const turn = Math.min(1, dt * 8.5);
+              bul.vx += (desiredVx - bul.vx) * turn;
+              bul.vy += (desiredVy - bul.vy) * turn;
+            }
+          }
+
           bul.x += bul.vx * dt;
           bul.y += bul.vy * dt;
           bul.life -= dt;
@@ -2843,6 +3408,8 @@
             if (d < bul.r + (en.shape === "circle" ? en.r : en.w * 0.5)) {
               damageEnemy(en, bul.dmg, bul.x, bul.y, {
                 allowProcs: Boolean(bul.allowProcs),
+                ignoreArmor: Boolean(bul.homing),
+                hitNy: bul.vy < 0 ? 1 : 0,
                 color: bul.color || "#ffe49e",
                 fromBullet: true,
               });
@@ -3084,13 +3651,52 @@
       }
 
       function drawBoardBackground() {
-        // ダークアイアン〜焦げ茶の金属盤面
+        // ダークアイアン〜焦げ茶の金属盤面（コンボ＆フィーバー連動で奥の炉心が赤熱〜青白く輝く）
         const bg = ctx.createRadialGradient(WORLD_W * 0.5, 360, 40, WORLD_W * 0.5, 420, 480);
         bg.addColorStop(0, "#291e16");
         bg.addColorStop(0.55, "#19120d");
         bg.addColorStop(1, "#0f0b08");
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        const heatRatio = clamp(state.combo / 45, 0, 1);
+        if (heatRatio > 0.05 || state.feverTimer > 0) {
+          const coreGlow = ctx.createRadialGradient(WORLD_W * 0.5, 380, 12, WORLD_W * 0.5, 380, 260);
+          if (state.feverTimer > 0) {
+            coreGlow.addColorStop(0, "rgba(76, 232, 255, 0.22)");
+            coreGlow.addColorStop(1, "rgba(76, 232, 255, 0)");
+          } else {
+            coreGlow.addColorStop(0, `rgba(255, 118, 38, ${heatRatio * 0.22})`);
+            coreGlow.addColorStop(1, "rgba(255, 118, 38, 0)");
+          }
+          ctx.fillStyle = coreGlow;
+          ctx.fillRect(WALL_THICK, TOP_SAFE, WORLD_W - WALL_THICK * 2, WORLD_H - TOP_SAFE);
+        }
+
+        // スマホ片手操作用：押下中タッチゾーンのうっすら真鍮／エーテル発光フィードバック
+        const zoneY = DEADLINE_Y + 6;
+        const zoneH = WORLD_H - zoneY;
+        if (state.touchGlow.left > 0.02) {
+          const g = ctx.createLinearGradient(0, WORLD_H, 0, zoneY);
+          g.addColorStop(0, `rgba(242, 207, 126, ${state.touchGlow.left * 0.22})`);
+          g.addColorStop(1, "rgba(242, 207, 126, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(WALL_THICK, zoneY, WORLD_W * 0.42 - WALL_THICK, zoneH);
+        }
+        if (state.touchGlow.center > 0.02) {
+          const g = ctx.createLinearGradient(0, WORLD_H, 0, zoneY);
+          g.addColorStop(0, `rgba(76, 232, 255, ${state.touchGlow.center * 0.22})`);
+          g.addColorStop(1, "rgba(76, 232, 255, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(WORLD_W * 0.42, zoneY, WORLD_W * 0.16, zoneH);
+        }
+        if (state.touchGlow.right > 0.02) {
+          const g = ctx.createLinearGradient(0, WORLD_H, 0, zoneY);
+          g.addColorStop(0, `rgba(242, 207, 126, ${state.touchGlow.right * 0.22})`);
+          g.addColorStop(1, "rgba(242, 207, 126, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(WORLD_W * 0.58, zoneY, WORLD_W * 0.42 - WALL_THICK, zoneH);
+        }
 
         // うっすら見える鉄板継ぎ目ライン
         ctx.strokeStyle = "rgba(210, 158, 78, 0.055)";
@@ -3252,8 +3858,37 @@
         }
       }
 
-      // プリズム・スプリッター（エーテル鏡）描画
+      // プリズム・スプリッター（エーテル鏡）＆進化プリズム・コイル常時レーザー描画
       function drawPrisms() {
+        if (hasEvo("evo_prism_coil") && state.prisms.length >= 1) {
+          const pairs = getPrismCoilPairs();
+          for (const [a, b] of pairs) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(76, 232, 255, 0.35)";
+            ctx.lineWidth = 10;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+
+            // バチバチ揺れる高圧電撃コア
+            ctx.strokeStyle = "#d9fbff";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            for (let s = 1; s <= 5; s++) {
+              const t = s / 6;
+              const jx = (Math.sin(state.time * 48 + s * 3.1) * 6);
+              const jy = (Math.cos(state.time * 44 + s * 2.3) * 6);
+              ctx.lineTo(a.x + (b.x - a.x) * t + jx, a.y + (b.y - a.y) * t + jy);
+            }
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
         for (const pr of state.prisms) {
           const scale = 1 + pr.pulse * 0.3;
           const r = pr.r * scale;
@@ -3331,6 +3966,51 @@
             ctx.arc(0, 0, en.r * 0.36, 0, Math.PI * 2);
             ctx.fillStyle = core;
             ctx.fill();
+          } else if (en.kind === "bomb") {
+            // ボム・ボイラー（赤銅爆弾メカ＆点滅する赤ランプ）
+            const blink = 0.5 + 0.5 * Math.sin(state.time * 12 + en.x);
+            const g = ctx.createRadialGradient(-en.r * 0.3, -en.r * 0.3, 2, 0, 0, en.r);
+            if (en.flash > 0.2) {
+              g.addColorStop(0, "#ffffff");
+              g.addColorStop(1, "#ff7a38");
+            } else {
+              g.addColorStop(0, "#d95b2b");
+              g.addColorStop(0.6, "#8c2614");
+              g.addColorStop(1, "#380d07");
+            }
+            ctx.beginPath();
+            ctx.arc(0, 0, en.r, 0, Math.PI * 2);
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.strokeStyle = blink > 0.5 ? "#ffae42" : "#ff4522";
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+
+            // 上部の導火バルブ＆点滅警告灯
+            ctx.fillStyle = "#c89643";
+            ctx.fillRect(-5, -en.r - 4, 10, 6);
+            ctx.beginPath();
+            ctx.arc(0, -en.r * 0.45, 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 224, 96, ${0.5 + 0.5 * blink})`;
+            ctx.fill();
+          } else if (en.kind === "armor") {
+            // アーマー・ギア（真鍮歯車＋前面にぶ厚い鋼鉄シールド弧）
+            const fill = en.flash > 0.2 ? "#e8f2ff" : "#566370";
+            drawGearShape(0, 0, en.r + 1, 10, en.rot, fill, "#b8c7d9", 0.32);
+            drawRivet(0, 0, 4.2);
+
+            // 前面（下側）のぶ厚い鋼鉄シールド（回転させず常に下をガード）
+            ctx.beginPath();
+            ctx.arc(0, 0, en.r + 3.5, Math.PI * 0.14, Math.PI * 0.86);
+            ctx.strokeStyle = "#d9e6f2";
+            ctx.lineWidth = 6.5;
+            ctx.lineCap = "round";
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, en.r + 3.5, Math.PI * 0.18, Math.PI * 0.82);
+            ctx.strokeStyle = "#4c6278";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
           } else if (en.kind === "cog") {
             // 真鍮歯車メカ
             const fill = en.flash > 0.2 ? "#fff1cc" : "#a97532";
@@ -3502,7 +4182,8 @@
         const drillActive = skillLv("drill") > 0;
         const isFever = state.feverTimer > 0;
         for (const b of state.balls) {
-          const isHot = b.heated > 0 || b.ocMult > 1.35 || b.tier > 0 || isFever;
+          const isJust = b.justShot > 0;
+          const isHot = b.heated > 0 || b.ocMult > 1.35 || b.tier > 0 || isFever || isJust;
           const isBlade = b.chargedBlade > 0;
           const cloneAlpha = b.isClone ? clamp(b.cloneLife / Math.min(1.0, b.cloneMaxLife || 1), 0.25, 0.82) : 1;
 
@@ -3903,6 +4584,28 @@
       btnResume.addEventListener("click", togglePause);
       btnRestartFromPause.addEventListener("click", startGame);
       btnRetry.addEventListener("click", startGame);
+
+      // 3択モーダルのリロールボタン
+      btnReroll.addEventListener("click", () => {
+        if (state.mode !== "upgrade" || state.rerollsLeft <= 0) return;
+        state.rerollsLeft -= 1;
+        audio.playFlipper();
+        renderUpgradeChoices();
+      });
+
+      // タイトル画面の初期機関（機体）選択
+      chassisGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chassis-btn");
+        if (!btn) return;
+        const id = btn.dataset.chassis;
+        if (!CHASSIS[id]) return;
+        state.chassisId = id;
+        chassisGrid.querySelectorAll(".chassis-btn").forEach((el) => {
+          el.classList.toggle("active", el.dataset.chassis === id);
+        });
+        audio.unlock();
+        audio.playMetalHit(5, false);
+      });
 
       // タブ非表示時は自動で一時停止して事故防止
       document.addEventListener("visibilitychange", () => {
