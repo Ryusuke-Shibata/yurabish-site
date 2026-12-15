@@ -680,6 +680,246 @@
       color: rgba(242, 207, 126, 0.45);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
     }
+
+    /* 手動必殺技：ボイラー・オーバードライブボタン */
+    #btn-overdrive {
+      position: absolute;
+      right: 12px;
+      bottom: max(26px, calc(env(safe-area-inset-bottom) + 22px));
+      z-index: 15;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #6b4c26;
+      background: linear-gradient(180deg, rgba(38, 28, 19, 0.92), rgba(18, 13, 10, 0.95));
+      color: #b8a38c;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+      transition: transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    #btn-overdrive.hidden {
+      display: none;
+    }
+
+    #btn-overdrive.ready {
+      border-color: #ffe07d;
+      background: linear-gradient(180deg, #ff8f2e, #b83812);
+      color: #fff8de;
+      box-shadow: 0 0 18px rgba(255, 118, 38, 0.85), inset 0 1px 0 rgba(255, 245, 204, 0.7);
+      animation: odPulse 0.9s infinite alternate;
+    }
+
+    #btn-overdrive.ready:active {
+      transform: scale(0.93);
+    }
+
+    @keyframes odPulse {
+      from { transform: scale(1); filter: brightness(1); }
+      to { transform: scale(1.06); filter: brightness(1.18); }
+    }
+
+    /* 実績解除トースト通知 */
+    #ach-toast {
+      position: absolute;
+      top: max(112px, calc(env(safe-area-inset-top) + 106px));
+      left: 50%;
+      transform: translate(-50%, -16px);
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      background: linear-gradient(135deg, rgba(66, 44, 16, 0.96), rgba(26, 17, 9, 0.98));
+      border: 1.5px solid #ffe07d;
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: #fff4d1;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75), 0 0 14px rgba(255, 206, 86, 0.4);
+    }
+
+    #ach-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* 真鍮工房（永続育成）UI */
+    .workshop-btn-wrap {
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .workshop-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--brass-mid);
+      background: linear-gradient(180deg, #3c2b1a, #21170e);
+      color: var(--brass-light);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 152, 0.25), 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .workshop-btn:active {
+      transform: scale(0.98);
+    }
+
+    .workshop-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff6e27;
+      box-shadow: 0 0 8px #ff6e27;
+    }
+
+    .scrap-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      margin: 8px 0 12px;
+      border-radius: 10px;
+      background: rgba(12, 9, 6, 0.8);
+      border: 1px solid #6b4c26;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .scrap-banner .val {
+      color: #ffd573;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .workshop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .ws-item {
+      background: linear-gradient(135deg, rgba(46, 33, 22, 0.96), rgba(22, 16, 11, 0.98));
+      border: 1.5px solid #6b4c26;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ws-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: radial-gradient(circle at 35% 30%, #4e3721, #1d140d);
+      border: 1px solid var(--brass-mid);
+    }
+
+    .ws-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ws-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .ws-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brass-light);
+    }
+
+    .ws-pips {
+      display: flex;
+      gap: 3px;
+    }
+
+    .ws-pip {
+      width: 8px;
+      height: 5px;
+      border-radius: 2px;
+      background: #2f2318;
+      border: 1px solid #5c4328;
+    }
+
+    .ws-pip.on {
+      background: #4ce8ff;
+      border-color: #aef7ff;
+      box-shadow: 0 0 5px rgba(76, 232, 255, 0.6);
+    }
+
+    .ws-desc {
+      margin-top: 2px;
+      font-size: 11px;
+      color: #d4c5b4;
+      line-height: 1.3;
+    }
+
+    .ws-buy {
+      flex-shrink: 0;
+      min-width: 68px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #f2cf7e;
+      background: linear-gradient(180deg, #d89b3c, #8d5419);
+      color: #191008;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ws-buy:disabled {
+      opacity: 0.4;
+      border-color: #5e472d;
+      background: #2c2015;
+      color: #9c8a76;
+      cursor: not-allowed;
+    }
+
+    .ws-footer {
+      display: flex;
+      gap: 8px;
+    }
+
+    .scrap-earned-banner {
+      margin: 6px 0 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(68, 46, 18, 0.45);
+      border: 1px solid #a87938;
+      color: #ffe299;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
   </style>
 </head>
 <body>
@@ -727,6 +967,14 @@
         <span>中央：同時／ドラッグ微調整</span>
         <span>右タップ：右フリッパー ▶</span>
       </div>
+
+      <!-- 手動必殺技：ボイラー・オーバードライブボタン -->
+      <button id="btn-overdrive" class="hidden" type="button" aria-label="ボイラー・バースト発動">
+        <span>🔥</span><span id="od-label">0%</span>
+      </button>
+
+      <!-- 実績解除トースト -->
+      <div id="ach-toast"></div>
 
       <!-- タイトル画面モーダル -->
       <div id="title-modal" class="overlay">
@@ -782,6 +1030,13 @@
           </div>
 
           <button id="btn-start" class="primary-btn" type="button">⚙ 機関起動（PLAY）</button>
+          <div class="workshop-btn-wrap">
+            <button id="btn-workshop-title" class="workshop-btn" type="button">
+              <span>🔧 真鍮工房（永続強化）</span>
+              <span id="title-scrap-label" style="color:#ffd573;">⚙ 0</span>
+              <span id="title-ws-dot" class="workshop-dot" style="display:none;"></span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -846,6 +1101,11 @@
             </div>
           </div>
 
+          <div class="scrap-earned-banner">
+            <span>今回獲得したスクラップ歯車</span>
+            <span id="go-scrap-earned" style="font-size:14px;">+⚙ 0</span>
+          </div>
+
           <div class="result-build">
             <div class="result-build-head">
               <span>FINAL BUILD</span>
@@ -855,6 +1115,34 @@
           </div>
 
           <button id="btn-retry" class="primary-btn" type="button">⚙ 蒸気再点火（即リトライ）</button>
+          <div class="workshop-btn-wrap">
+            <button id="btn-workshop-go" class="workshop-btn" type="button">
+              <span>🔧 真鍮工房で強化</span>
+              <span id="go-scrap-total" style="color:#ffd573;">⚙ 0</span>
+              <span id="go-ws-dot" class="workshop-dot" style="display:none;"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真鍮工房（永続育成）モーダル -->
+      <div id="workshop-modal" class="overlay hidden">
+        <div class="modal-card rivet-corners">
+          <div class="title-emblem">BRASS WORKSHOP</div>
+          <h2 class="upgrade-title">🔧 真鍮工房（永続強化）</h2>
+          <p class="upgrade-sub">集めたスクラップ歯車で機関の基礎性能を永続強化できます</p>
+
+          <div class="scrap-banner">
+            <span>所持スクラップ歯車</span>
+            <span class="val" id="ws-scrap-val">⚙ 0</span>
+          </div>
+
+          <div id="workshop-list" class="workshop-list"></div>
+
+          <div class="ws-footer">
+            <button id="btn-ws-reset" class="secondary-btn" type="button" style="margin-top:0; flex:1;">↺ 全額返金リセット</button>
+            <button id="btn-ws-close" class="primary-btn" type="button" style="flex:1.4; padding:10px 12px; font-size:14px;">閉じる</button>
+          </div>
         </div>
       </div>
     </div>
@@ -889,6 +1177,7 @@
       const MAX_ARCS = 24;
       const MAX_BULLETS = 48;
       const MAX_RINGS = 24;
+      const MAX_FLAMES = 24;
 
       const SAVE_KEY = "steamcore_pinball_save_v1";
 
@@ -911,17 +1200,98 @@
       const btnResume = document.getElementById("btn-resume");
       const btnRestartFromPause = document.getElementById("btn-restart-from-pause");
       const btnRetry = document.getElementById("btn-retry");
+      const btnOverdrive = document.getElementById("btn-overdrive");
+      const odLabel = document.getElementById("od-label");
+      const achToast = document.getElementById("ach-toast");
 
       const titleModal = document.getElementById("title-modal");
       const upgradeModal = document.getElementById("upgrade-modal");
       const pauseModal = document.getElementById("pause-modal");
       const gameoverModal = document.getElementById("gameover-modal");
+      const workshopModal = document.getElementById("workshop-modal");
       const skillChoicesEl = document.getElementById("skill-choices");
       const upgradeSubEl = document.getElementById("upgrade-sub");
       const btnReroll = document.getElementById("btn-reroll");
       const chassisGrid = document.getElementById("chassis-grid");
       const goChassisName = document.getElementById("go-chassis-name");
       const goBuildList = document.getElementById("go-build-list");
+
+      const btnWorkshopTitle = document.getElementById("btn-workshop-title");
+      const btnWorkshopGo = document.getElementById("btn-workshop-go");
+      const btnWsClose = document.getElementById("btn-ws-close");
+      const btnWsReset = document.getElementById("btn-ws-reset");
+      const workshopListEl = document.getElementById("workshop-list");
+      const wsScrapValEl = document.getElementById("ws-scrap-val");
+      const titleScrapLabel = document.getElementById("title-scrap-label");
+      const titleWsDot = document.getElementById("title-ws-dot");
+      const goScrapEarned = document.getElementById("go-scrap-earned");
+      const goScrapTotal = document.getElementById("go-scrap-total");
+      const goWsDot = document.getElementById("go-ws-dot");
+
+      // ============================================================
+      // 真鍮工房（永続育成アップグレード定義）＆実績定義
+      // ============================================================
+      const WORKSHOP_UPGRADES = [
+        {
+          id: "ws_power",
+          name: "炉心出力強化",
+          icon: "🔥",
+          costs: [40, 85, 150, 240, 360],
+          desc: (lv) => `全攻撃ダメージ +${lv * 8}%（次: +${(lv + 1) * 8}%）`,
+          maxDesc: () => "全攻撃ダメージ +40%（MAX）",
+        },
+        {
+          id: "ws_spring",
+          name: "精密バネ機構",
+          icon: "⚙",
+          costs: [40, 85, 150, 240, 360],
+          desc: (lv) => `ジャスト判定拡大＆倍率 +${lv * 15}%（次: +${(lv + 1) * 15}%）`,
+          maxDesc: () => "ジャスト判定最大＆倍率 +75%（MAX）",
+        },
+        {
+          id: "ws_aether",
+          name: "エーテル濃縮炉",
+          icon: "💎",
+          costs: [45, 95, 165, 260, 380],
+          desc: (lv) => `獲得経験値 +${lv * 10}%（次: +${(lv + 1) * 10}%）`,
+          maxDesc: () => "獲得経験値 +50%（MAX）",
+        },
+        {
+          id: "ws_purge",
+          name: "緊急蒸気バルブ",
+          icon: "🛡",
+          costs: [75, 170, 310],
+          desc: (lv) => `防衛ライン突破時に自動緊急パージ（現在 ${lv}回 / 次: ${lv + 1}回）`,
+          maxDesc: () => "緊急パージ 3回チャージ（MAX）",
+        },
+        {
+          id: "ws_parts",
+          name: "予備パーツ庫",
+          icon: "🎲",
+          costs: [45, 95, 165, 260, 380],
+          desc: (lv) => `リロール+${Math.ceil(lv / 2)}＆蒸気圧・復帰速度+${lv * 10}%`,
+          maxDesc: () => "リロール+3＆蒸気圧・復帰速度+50%（MAX）",
+        },
+        {
+          id: "ws_greed",
+          name: "黄金回収アーム",
+          icon: "🪙",
+          costs: [50, 105, 180, 280, 420],
+          desc: (lv) => `獲得歯車 +${lv * 18}%＆スコア +${lv * 10}%`,
+          maxDesc: () => "獲得歯車 +90%＆スコア +50%（MAX）",
+        },
+      ];
+
+      const ACHIEVEMENTS = [
+        { id: "ach_just", name: "精密弾道（初ジャストフリップ）", reward: 35 },
+        { id: "ach_combo30", name: "蒸気連鎖（30コンボ達成）", reward: 45 },
+        { id: "ach_combo60", name: "永久機関（60コンボ達成）", reward: 80 },
+        { id: "ach_titan", name: "巨人粉砕（タイタン初撃破）", reward: 50 },
+        { id: "ach_wave10", name: "鉄壁防衛（WAVE 10到達）", reward: 90 },
+        { id: "ach_evo", name: "機関進化（初進化モジュール）", reward: 70 },
+        { id: "ach_overdrive", name: "限界突破（ボイラー・バースト発動）", reward: 40 },
+        { id: "ach_golden", name: "黄金の歯車（黄金コグ撃破）", reward: 60 },
+      ];
 
       // ============================================================
       // セーブデータ（localStorage）
@@ -931,21 +1301,27 @@
         bestWave: 0,
         bestCombo: 0,
         soundEnabled: true,
+        scrap: 0,
+        workshop: {},
+        achievements: {},
       };
 
       function loadSave() {
         try {
           const raw = localStorage.getItem(SAVE_KEY);
-          if (!raw) return { ...defaultSave };
+          if (!raw) return { ...defaultSave, workshop: {}, achievements: {} };
           const parsed = JSON.parse(raw);
           return {
             bestScore: Number(parsed.bestScore) || 0,
             bestWave: Number(parsed.bestWave) || 0,
             bestCombo: Number(parsed.bestCombo) || 0,
             soundEnabled: parsed.soundEnabled !== false,
+            scrap: Math.max(0, Math.floor(Number(parsed.scrap) || 0)),
+            workshop: parsed.workshop && typeof parsed.workshop === "object" ? { ...parsed.workshop } : {},
+            achievements: parsed.achievements && typeof parsed.achievements === "object" ? { ...parsed.achievements } : {},
           };
         } catch {
-          return { ...defaultSave };
+          return { ...defaultSave, workshop: {}, achievements: {} };
         }
       }
 
@@ -958,6 +1334,118 @@
       }
 
       const saveData = loadSave();
+
+      function wsLv(id) {
+        return Number(saveData.workshop[id]) || 0;
+      }
+
+      function hasAffordableUpgrade() {
+        return WORKSHOP_UPGRADES.some((u) => {
+          const lv = wsLv(u.id);
+          return lv < u.costs.length && saveData.scrap >= u.costs[lv];
+        });
+      }
+
+      // 実績トーストキュー管理
+      let toastTimer = null;
+      const toastQueue = [];
+      function showToast(text) {
+        toastQueue.push(text);
+        if (!toastTimer) drainToastQueue();
+      }
+      function drainToastQueue() {
+        if (toastQueue.length === 0) {
+          toastTimer = null;
+          return;
+        }
+        achToast.textContent = toastQueue.shift();
+        achToast.classList.add("show");
+        toastTimer = setTimeout(() => {
+          achToast.classList.remove("show");
+          toastTimer = setTimeout(drainToastQueue, 280);
+        }, 2300);
+      }
+
+      function unlockAchievement(id) {
+        if (saveData.achievements[id]) return;
+        const ach = ACHIEVEMENTS.find((a) => a.id === id);
+        if (!ach) return;
+        saveData.achievements[id] = true;
+        saveData.scrap += ach.reward;
+        state.runScrap += ach.reward;
+        persistSave();
+        audio.playLevelUp();
+        showToast(`🏆 ${ach.name} +⚙${ach.reward}`);
+      }
+
+      function refreshWorkshopBadges() {
+        const canBuy = hasAffordableUpgrade();
+        titleScrapLabel.textContent = `⚙ ${saveData.scrap.toLocaleString()}`;
+        goScrapTotal.textContent = `⚙ ${saveData.scrap.toLocaleString()}`;
+        wsScrapValEl.textContent = `⚙ ${saveData.scrap.toLocaleString()}`;
+        titleWsDot.style.display = canBuy ? "inline-block" : "none";
+        goWsDot.style.display = canBuy ? "inline-block" : "none";
+      }
+
+      function renderWorkshopModal() {
+        refreshWorkshopBadges();
+        workshopListEl.innerHTML = "";
+        for (const u of WORKSHOP_UPGRADES) {
+          const lv = wsLv(u.id);
+          const maxLv = u.costs.length;
+          const isMax = lv >= maxLv;
+          const cost = isMax ? 0 : u.costs[lv];
+
+          const row = document.createElement("div");
+          row.className = "ws-item";
+
+          let pipsHtml = "";
+          for (let i = 0; i < maxLv; i++) {
+            pipsHtml += `<span class="ws-pip${i < lv ? " on" : ""}"></span>`;
+          }
+
+          row.innerHTML = `
+            <div class="ws-ico">${u.icon}</div>
+            <div class="ws-info">
+              <div class="ws-title-row">
+                <span class="ws-name">${u.name}</span>
+                <div class="ws-pips">${pipsHtml}</div>
+              </div>
+              <div class="ws-desc">${isMax ? u.maxDesc() : u.desc(lv)}</div>
+            </div>
+            <button type="button" class="ws-buy" ${isMax || saveData.scrap < cost ? "disabled" : ""}>
+              ${isMax ? "MAX" : `⚙ ${cost}`}
+            </button>
+          `;
+
+          const buyBtn = row.querySelector(".ws-buy");
+          buyBtn.addEventListener("click", () => {
+            if (isMax || saveData.scrap < cost) return;
+            saveData.scrap -= cost;
+            saveData.workshop[u.id] = lv + 1;
+            persistSave();
+            audio.playLevelUp();
+            renderWorkshopModal();
+          });
+
+          workshopListEl.appendChild(row);
+        }
+      }
+
+      function refundWorkshop() {
+        let refunded = 0;
+        for (const u of WORKSHOP_UPGRADES) {
+          const lv = wsLv(u.id);
+          for (let i = 0; i < lv; i++) refunded += u.costs[i];
+          saveData.workshop[u.id] = 0;
+        }
+        if (refunded > 0) {
+          saveData.scrap += refunded;
+          persistSave();
+          audio.playSteamBlast(false);
+          renderWorkshopModal();
+        }
+      }
 
       // ============================================================
       // Web Audio API スチームパンク・プロシージャル音響エンジン
@@ -1341,6 +1829,22 @@
           desc: (nextLv) =>
             `20コンボごとに全体衝撃波＋${(4.2 + nextLv * 0.9).toFixed(1)}秒フィーバー（全ボール加速＆巨大化）！`,
         },
+        {
+          id: "cryo",
+          name: "冷凍蒸気バルブ",
+          icon: "❄️",
+          maxLv: 5,
+          desc: (nextLv) =>
+            `${Math.min(80, 26 + nextLv * 11)}%で敵を冷却（降下速度55%低下＋冷却中の被ダメージ +${20 + nextLv * 6}%）`,
+        },
+        {
+          id: "magma",
+          name: "灼熱軌跡",
+          icon: "☄️",
+          maxLv: 5,
+          desc: (nextLv) =>
+            `打ち返したボールの軌道に燃焼ゾーンを生成し、触れた敵を焼き切る（威力 Lv.${nextLv}）！`,
+        },
       ];
 
       // ============================================================
@@ -1403,6 +1907,14 @@
           icon: "🚀",
           req: ["autovalve", "turret"],
           desc: "オート・バルブ解放時、敵を追尾する高圧ホーミング蒸気弾を一斉発射！",
+        },
+        {
+          id: "evo_thermal_shock",
+          name: "★進化：サーマル・ショック",
+          shortName: "サーマル・ショック",
+          icon: "🌡",
+          req: ["cryo", "magma"],
+          desc: "冷却中の敵に灼熱炎や灼熱弾が当たると温度差で特大爆発（最大HP割合＋大ダメージ）！",
         },
       ];
 
@@ -1475,6 +1987,15 @@
         grinderHitCooldown: new Map(), // ギア・グラインダーの敵別ヒット間隔
         coilTick: 0,                 // 進化プリズム・コイルのビームダメージ間隔
         touchGlow: { left: 0, center: 0, right: 0 }, // 操作ゾーン発光フィードバック
+
+        // 育成・必殺技・ボーナス的・灼熱軌跡
+        overdrive: 0,                // 手動必殺技ボイラー・バーストゲージ（0..100）
+        purgeCharges: 0,             // 緊急蒸気バルブ残り回数
+        runScrap: 0,                 // 今回プレイで獲得したスクラップ歯車
+        goldenCog: null,             // 動くボーナス的「ゴールデン・コグ」
+        goldenTimer: 18,             // 次回ゴールデン・コグ出現までの秒数
+        flameSpawnAcc: 0,            // 灼熱軌跡の生成タイマー
+        flames: [],                  // 燃焼ゾーン配列
 
         // フリッパー & 台座状態
         carriageX: 0,                // -CARRIAGE_MAX_SHIFT .. +CARRIAGE_MAX_SHIFT
@@ -1947,10 +2468,14 @@
           fromBullet = false,
           ignoreArmor = false,
           hitNy = 0,
+          isThermal = false,
         } = options;
 
-        // アーマー・ギアの前面（下側）装甲軽減判定
-        let finalRaw = rawDamage * getChassis().dmgMult;
+        // 工房「炉心出力強化」＋選択機体倍率＋冷却中ダメージアップ
+        const powerMult = 1 + wsLv("ws_power") * 0.08;
+        const chillBonus =
+          enemy.chillTimer > 0 ? 1 + 0.2 + skillLv("cryo") * 0.06 : 1.0;
+        let finalRaw = rawDamage * getChassis().dmgMult * powerMult * chillBonus;
         let guarded = false;
         if (enemy.kind === "armor" && !ignoreArmor && hitNy > 0.25) {
           finalRaw *= 0.4;
@@ -1969,10 +2494,12 @@
           enemy.y = Math.max(TOP_SAFE + 24, enemy.y - pushUp);
         }
 
-        // コンボ加算
+        // コンボ加算＆実績判定
         state.combo += 1;
         state.comboTimer = 2.6;
         if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        if (state.combo >= 30) unlockAchievement("ach_combo30");
+        if (state.combo >= 60) unlockAchievement("ach_combo60");
 
         // エーテル・オーバーフロー：20・40・60...コンボ到達で全体衝撃波＋フィーバーを予約
         if (skillLv("overflow") > 0) {
@@ -1983,9 +2510,28 @@
           }
         }
 
-        // スコア加算
+        // スコア加算（工房「黄金回収アーム」スコア倍率反映）
         const comboBonus = 1 + Math.min(3.5, state.combo * 0.04);
-        state.score += Math.round(dmg * 1.5 * comboBonus);
+        const greedScoreMult = 1 + wsLv("ws_greed") * 0.1;
+        state.score += Math.round(dmg * 1.5 * comboBonus * greedScoreMult);
+
+        // 進化「サーマル・ショック」：冷却中の敵に灼熱炎／灼熱弾が当たると温度差爆発！
+        if (isThermal && enemy.chillTimer > 0 && hasEvo("evo_thermal_shock") && enemy.hp > 0) {
+          enemy.chillTimer = 0;
+          const shockDmg = Math.round(enemy.maxHp * 0.16 + 34 + state.wave * 6);
+          spawnRing(enemy.x, enemy.y, 76, "#7af0ff", 5);
+          spawnRing(enemy.x, enemy.y, 58, "#ff6e27", 4);
+          spawnDamageText(enemy.x, enemy.y - 22, `🌡 SHOCK ${shockDmg}!`, "#a8f6ff", 1.15);
+          audio.playSteamBlast(false);
+          damageEnemy(enemy, shockDmg, enemy.x, enemy.y, {
+            allowProcs: false,
+            ignoreArmor: true,
+            color: "#ff9b42",
+            isCrit: true,
+            pushUp: 10,
+          });
+          if (enemy.hp <= 0) return;
+        }
 
         // ダメージポップアップ＆火花
         spawnDamageText(
@@ -2012,6 +2558,15 @@
 
         // スキル追加効果の発動
         if (allowProcs) {
+          // 0. 冷凍蒸気バルブ（敵を冷却スロー化）
+          const cryoLv = skillLv("cryo");
+          if (cryoLv > 0 && enemy.hp > 0) {
+            const cryoChance = Math.min(0.8, 0.26 + cryoLv * 0.11);
+            if (Math.random() < cryoChance) {
+              enemy.chillTimer = Math.max(enemy.chillTimer || 0, 3.2 + cryoLv * 0.6);
+              spawnParticles(enemy.x, enemy.y, 5, { color: "#9bf2ff", speedMin: 30, speedMax: 110, sizeMin: 2, sizeMax: 4 });
+            }
+          }
           // 1. テスラアーク（連鎖電撃：装甲貫通）
           const teslaLv = skillLv("tesla");
           if (teslaLv > 0) {
@@ -2157,7 +2712,7 @@
           }
         }
 
-        // タイタン・ギア（ボス）撃破報酬：確定ボーナス強化＋全体押し戻し＋ヒットストップ！
+        // タイタン・ギア（ボス）撃破報酬：確定ボーナス強化＋全体押し戻し＋ヒットストップ＋歯車大量獲得！
         if (isBoss) {
           state.hitstop = Math.max(state.hitstop, 0.042);
           spawnDamageText(enemy.x, enemy.y - 24, "★ TITAN CORE BONUS!", "#ffe07d", 1.28);
@@ -2168,7 +2723,14 @@
           }
           state.pendingLevelUps += 1;
           state.pendingBonusTitle = "★ タイタン撃破報酬！特別強化モジュールを選択してください";
+          unlockAchievement("ach_titan");
         }
+
+        // スクラップ歯車獲得（工房育成用通貨）
+        const scrapBase = isBoss ? 14 + state.wave : enemy.kind === "armor" || enemy.kind === "prism" ? 3 : 2;
+        const scrapGain = Math.max(1, Math.round(scrapBase * (1 + wsLv("ws_greed") * 0.18)));
+        state.runScrap += scrapGain;
+        saveData.scrap += scrapGain;
 
         // エーテル結晶ドロップ（蒸気マグネットで増量）
         const magLv = skillLv("magnet");
@@ -2181,7 +2743,8 @@
       // レベルアップ & 3択スキル選択モーダル（進化＋リロール対応）
       // ============================================================
       function gainExp(amount) {
-        state.exp += amount;
+        const wsExpMult = 1 + wsLv("ws_aether") * 0.1;
+        state.exp += amount * wsExpMult;
         while (state.exp >= state.expNeeded) {
           state.exp -= state.expNeeded;
           state.level += 1;
@@ -2274,6 +2837,7 @@
 
       function selectEvolution(evoId) {
         state.evolutions.add(evoId);
+        unlockAchievement("ach_evo");
         audio.playLevelUp();
         renderSkillStrip();
         upgradeModal.classList.add("hidden");
@@ -2593,7 +3157,8 @@
           state.skills[k] = v;
         }
         state.evolutions.clear();
-        state.rerollsLeft = ch.rerolls;
+        // 工房「予備パーツ庫」のリロール増加（Lv1,3,5で+1）
+        state.rerollsLeft = ch.rerolls + Math.ceil(wsLv("ws_parts") / 2);
         state.totalBallQuota = ch.startBalls;
         state.fusionPower = 0;
         state.launchQueue = 0;
@@ -2614,6 +3179,15 @@
         state.grinderHitCooldown.clear();
         state.coilTick = 0;
         state.touchGlow = { left: 0, center: 0, right: 0 };
+
+        // 育成・必殺技・ボーナス的・灼熱軌跡リセット
+        state.overdrive = wsLv("ws_parts") * 10; // 予備パーツ庫で初期蒸気圧アップ
+        state.purgeCharges = wsLv("ws_purge");
+        state.runScrap = 0;
+        state.goldenCog = null;
+        state.goldenTimer = 18;
+        state.flameSpawnAcc = 0;
+        state.flames = [];
 
         state.carriageX = 0;
         state.targetCarriageX = 0;
@@ -2651,13 +3225,223 @@
         pauseModal.classList.add("hidden");
         gameoverModal.classList.add("hidden");
         upgradeModal.classList.add("hidden");
+        workshopModal.classList.add("hidden");
+        btnOverdrive.classList.remove("hidden");
         state.mode = "playing";
+      }
+
+      // 手動必殺技：ボイラー・バースト（チャージ＆発動）
+      function chargeOverdrive(amount) {
+        if (state.overdrive >= 100) return;
+        const boost = 1 + wsLv("ws_parts") * 0.1;
+        state.overdrive = Math.min(100, state.overdrive + amount * boost);
+      }
+
+      function triggerBoilerBurst() {
+        if (state.mode !== "playing" || state.overdrive < 100) return;
+        state.overdrive = 0;
+        state.hitstop = Math.max(state.hitstop, 0.036);
+        unlockAchievement("ach_overdrive");
+
+        audio.playLevelUp();
+        audio.playSteamBlast(true);
+        addShake(12);
+
+        spawnRing(WORLD_W * 0.5, FLIPPER_Y - 20, 480, "#ff7e29", 9);
+        spawnRing(WORLD_W * 0.5, FLIPPER_Y - 20, 340, "#ffe27a", 6);
+        spawnDamageText(WORLD_W * 0.5, 290, "🔥 BOILER BURST!!", "#ffe27a", 1.38);
+
+        for (let i = 0; i < 6; i++) {
+          spawnParticles(rand(60, WORLD_W - 60), rand(320, 620), 6, {
+            color: i % 2 === 0 ? "#ff7e29" : "#efe9dc",
+            speedMin: 80,
+            speedMax: 240,
+            sizeMin: 5,
+            sizeMax: 11,
+            gravity: -90,
+            type: i % 2 === 0 ? "spark" : "steam",
+          });
+        }
+
+        // 全ボールを白熱ハイパー化＆上向きに加速
+        for (const b of state.balls) {
+          b.heated = Math.max(b.heated, 5.0);
+          b.justShot = Math.max(b.justShot, 3.8);
+          b.vy = -Math.max(760, Math.abs(b.vy));
+        }
+
+        // 全敵に大ダメージ＋大幅押し戻し
+        const burstDmg = 42 + state.wave * 11 + state.level * 5;
+        const targets = [...state.enemies];
+        for (const en of targets) {
+          if (en.hp <= 0) continue;
+          damageEnemy(en, burstDmg, en.x, en.y, {
+            allowProcs: false,
+            ignoreArmor: true,
+            isThermal: true,
+            isCrit: true,
+            color: "#ff9b3d",
+            pushUp: 78,
+          });
+        }
+        updateHUD();
+      }
+
+      // 工房「緊急蒸気バルブ」：デッドライン突破時の起死回生シールド
+      function triggerEmergencyPurge() {
+        state.purgeCharges -= 1;
+        state.hitstop = Math.max(state.hitstop, 0.045);
+        audio.playSteamBlast(true);
+        audio.playLevelUp();
+        addShake(13);
+
+        spawnRing(WORLD_W * 0.5, DEADLINE_Y, 460, "#4ce8ff", 9);
+        spawnRing(WORLD_W * 0.5, DEADLINE_Y, 320, "#efe9dc", 7);
+        spawnDamageText(WORLD_W * 0.5, DEADLINE_Y - 60, `🛡 EMERGENCY PURGE! (残${state.purgeCharges})`, "#7af0ff", 1.25);
+
+        const purgeDmg = 36 + state.wave * 9;
+        const targets = [...state.enemies];
+        for (const en of targets) {
+          if (en.hp <= 0) continue;
+          en.y = Math.max(TOP_SAFE + 26, en.y - 135);
+          damageEnemy(en, purgeDmg, en.x, en.y, {
+            allowProcs: false,
+            ignoreArmor: true,
+            color: "#7af0ff",
+            isCrit: true,
+          });
+        }
+      }
+
+      // 動くボーナス的「ゴールデン・コグ」生成・ダメージ・更新
+      function spawnGoldenCog() {
+        const fromLeft = Math.random() < 0.5;
+        const hp = Math.round(30 + state.wave * 10);
+        state.goldenCog = {
+          x: fromLeft ? WALL_THICK - 18 : WORLD_W - WALL_THICK + 18,
+          y: rand(TOP_SAFE + 68, 340),
+          vx: (fromLeft ? 1 : -1) * rand(68, 92),
+          r: 20,
+          hp,
+          maxHp: hp,
+          rot: 0,
+          flash: 0,
+        };
+        spawnDamageText(WORLD_W * 0.5, TOP_SAFE + 44, "🪙 GOLDEN COG 出現！", "#ffe27a", 1.08);
+      }
+
+      function damageGoldenCog(dmg, hitX, hitY) {
+        const gc = state.goldenCog;
+        if (!gc) return;
+        gc.hp -= Math.max(1, Math.round(dmg));
+        gc.flash = 1.0;
+        spawnParticles(hitX, hitY, 7, { color: "#ffe27a", speedMin: 70, speedMax: 190 });
+        audio.playMetalHit(9, true);
+
+        if (gc.hp <= 0) {
+          const scrapReward = Math.round((22 + state.wave * 4) * (1 + wsLv("ws_greed") * 0.18));
+          state.runScrap += scrapReward;
+          saveData.scrap += scrapReward;
+          persistSave();
+
+          spawnRing(gc.x, gc.y, 92, "#ffe27a", 6);
+          spawnGearDebris(gc.x, gc.y, 9, "#ffe27a");
+          spawnGems(gc.x, gc.y, 8, Math.round(7 + state.wave * 1.4));
+          spawnDamageText(gc.x, gc.y - 14, `🪙 JACKPOT +⚙${scrapReward}!`, "#ffe27a", 1.25);
+          for (const b of state.balls) {
+            b.heated = Math.max(b.heated, 4.0);
+          }
+          addShake(7);
+          audio.playLevelUp();
+          unlockAchievement("ach_golden");
+          state.goldenCog = null;
+        }
+      }
+
+      function updateGoldenCog(dt) {
+        if (!state.goldenCog) {
+          state.goldenTimer -= dt;
+          if (state.goldenTimer <= 0) {
+            spawnGoldenCog();
+            state.goldenTimer = rand(20, 27);
+          }
+          return;
+        }
+        const gc = state.goldenCog;
+        gc.x += gc.vx * dt;
+        gc.y += Math.sin(state.time * 3.5) * 18 * dt;
+        gc.rot += dt * 3.2;
+        gc.flash = Math.max(0, gc.flash - dt * 6);
+        if (gc.x < -36 || gc.x > WORLD_W + 36) {
+          state.goldenCog = null;
+        }
+      }
+
+      // 灼熱軌跡（マグマ・トレイル）生成＆ダメージ更新
+      function spawnFlamePatch(x, y, dmg) {
+        if (state.flames.length >= MAX_FLAMES) state.flames.shift();
+        state.flames.push({
+          x,
+          y,
+          r: 18 + skillLv("magma") * 2.5,
+          dmg,
+          life: 2.1 + skillLv("magma") * 0.28,
+          maxLife: 2.1 + skillLv("magma") * 0.28,
+          tick: 0,
+        });
+      }
+
+      function updateFlames(dt) {
+        const magmaLv = skillLv("magma");
+        if (magmaLv > 0) {
+          state.flameSpawnAcc -= dt;
+          if (state.flameSpawnAcc <= 0) {
+            state.flameSpawnAcc = 0.14;
+            const flameDmg = 6 + magmaLv * 4.5 + state.wave * 1.4;
+            for (const b of state.balls) {
+              if ((b.heated > 0 || b.justShot > 0 || state.feverTimer > 0) && b.y < DEADLINE_Y) {
+                spawnFlamePatch(b.x, b.y, flameDmg);
+              }
+            }
+          }
+        }
+
+        for (let i = state.flames.length - 1; i >= 0; i--) {
+          const fl = state.flames[i];
+          fl.life -= dt;
+          if (fl.life <= 0) {
+            state.flames.splice(i, 1);
+            continue;
+          }
+          fl.tick -= dt;
+          if (fl.tick <= 0) {
+            fl.tick = 0.28;
+            for (const en of state.enemies) {
+              if (en.hp <= 0) continue;
+              const enR = en.shape === "circle" ? en.r : Math.max(en.w, en.h) * 0.5;
+              if (Math.hypot(en.x - fl.x, en.y - fl.y) <= fl.r + enR) {
+                damageEnemy(en, fl.dmg, fl.x, fl.y, {
+                  allowProcs: false,
+                  ignoreArmor: true,
+                  isThermal: true,
+                  color: "#ff8c42",
+                });
+              }
+            }
+          }
+        }
       }
 
       function triggerGameOver() {
         state.mode = "gameover";
+        btnOverdrive.classList.add("hidden");
         audio.playGameOver();
         addShake(12);
+
+        // ウェーブ到達ボーナス歯車を加算
+        const waveBonus = Math.round(state.wave * 5 * (1 + wsLv("ws_greed") * 0.18));
+        state.runScrap += waveBonus;
+        saveData.scrap += waveBonus;
 
         const isNewHigh = state.score > saveData.bestScore;
         if (state.score > saveData.bestScore) saveData.bestScore = state.score;
@@ -2672,6 +3456,8 @@
         document.getElementById("go-best-score").textContent = saveData.bestScore.toLocaleString();
         document.getElementById("go-best-wave").textContent = saveData.bestWave;
         document.getElementById("go-best-combo").textContent = saveData.bestCombo;
+        goScrapEarned.textContent = `+⚙ ${state.runScrap.toLocaleString()}`;
+        refreshWorkshopBadges();
 
         // 最終ビルド一覧を描画
         goChassisName.textContent = getChassis().name;
@@ -2718,10 +3504,17 @@
         hudLv.textContent = `LV.${state.level}`;
         const pct = clamp((state.exp / state.expNeeded) * 100, 0, 100);
         hudExpFill.style.width = `${pct.toFixed(1)}%`;
+        const purgeTxt = state.purgeCharges > 0 ? ` 🛡${state.purgeCharges}` : "";
         hudBalls.textContent =
-          state.fusionPower > 0
+          (state.fusionPower > 0
             ? `⚙ x${state.totalBallQuota} +🔥${state.fusionPower}`
-            : `⚙ x${state.totalBallQuota}`;
+            : `⚙ x${state.totalBallQuota}`) + purgeTxt;
+
+        // 必殺技ボイラー・バーストボタン状態更新
+        const odPct = Math.floor(state.overdrive);
+        const isReady = odPct >= 100;
+        btnOverdrive.classList.toggle("ready", isReady);
+        odLabel.textContent = isReady ? "BURST!" : `${odPct}%`;
       }
 
       // ============================================================
@@ -2774,14 +3567,17 @@
 
         // 立ち上がりエッジで音＆蒸気噴射＆ガトリング弾＆ギア・グラインダー＆蒸気ポンプ加速
         const pumpAction = () => {
+          const partsBoost = 1 + wsLv("ws_parts") * 0.1;
           // 落下ボールの再射出をフリッパー操作で短縮（放置防止＆能動操作のご褒美）
           if (state.launchQueue > 0) {
-            state.launchTimer = Math.max(0.05, state.launchTimer - 0.42);
+            state.launchTimer = Math.max(0.05, state.launchTimer - 0.42 * partsBoost);
           }
           // オート・バルブの圧力を能動操作でチャージ
           if (skillLv("autovalve") > 0) {
-            state.valveTimer += 0.32;
+            state.valveTimer += 0.32 * partsBoost;
           }
+          // 必殺技ゲージをわずかにチャージ
+          chargeOverdrive(1.8);
         };
 
         if (wantLeft && !state.leftPressed) {
@@ -2900,6 +3696,10 @@
 
         // 蒸気弾更新
         updateBullets(dt);
+
+        // 灼熱軌跡（マグマ・トレイル）＆ ゴールデン・コグ更新
+        updateFlames(dt);
+        updateGoldenCog(dt);
 
         // 敵降下・ウェーブ進行・防衛ライン判定
         updateEnemiesAndWave(dt);
@@ -3126,6 +3926,29 @@
             }
           }
 
+          // ゴールデン・コグ（動くボーナス的）との衝突
+          if (state.goldenCog && !b.hitCooldown.has("goldencog")) {
+            const gc = state.goldenCog;
+            const dx = b.x - gc.x;
+            const dy = b.y - gc.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = b.r + gc.r;
+            if (dist < minD && dist > 1e-5) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              b.x = gc.x + nx * minD;
+              b.y = gc.y + ny * minD;
+              const vn = b.vx * nx + b.vy * ny;
+              if (vn < 0) {
+                b.vx -= 2.0 * vn * nx;
+                b.vy -= 2.0 * vn * ny;
+              }
+              b.hitCooldown.set("goldencog", 0.06);
+              const gDmg = 14 * (1 + skillLv("piston") * 0.3) * (1 + b.tier * 1.3) * b.ocMult;
+              damageGoldenCog(gDmg, gc.x + nx * gc.r, gc.y + ny * gc.r);
+            }
+          }
+
           // 敵との衝突
           for (const en of state.enemies) {
             if (en.hp <= 0) continue;
@@ -3184,7 +4007,7 @@
               if (isFever) dmg *= 1.25;
               const isJust = b.justShot > 0;
               const isHeated = b.heated > 0;
-              if (isJust) dmg *= 2.05;
+              if (isJust) dmg *= 2.05 + wsLv("ws_spring") * 0.15;
               else if (isHeated) dmg *= 1.38;
               const isBladeCharged = b.chargedBlade > 0;
               if (isBladeCharged) dmg *= 1.25 + grinderLv * 0.08;
@@ -3238,6 +4061,7 @@
                 pushUp,
                 hitNy: ny,
                 ignoreArmor: pierced || isJust, // 貫通弾・ジャスト弾はアーマー装甲をぶち抜く
+                isThermal: isJust || isHeated,
               });
 
               // ギア・グラインダー帯電・炎上付与ボールの追加効果
@@ -3327,7 +4151,8 @@
 
             if (isSwingingUp) {
               // 強力な上向き打ち返し（先端付近のジャスト打ち返しでヒットストップ＆超強化！）
-              const isJustFlip = cp.t >= getChassis().justThreshold;
+              const justTh = Math.max(0.28, getChassis().justThreshold - wsLv("ws_spring") * 0.035);
+              const isJustFlip = cp.t >= justTh;
               const tipPower = (isJustFlip ? 0.94 : 0.72) + cp.t * 0.55;
               const aimX = (isLeft ? 1 : -1) * (cp.t - 0.42) * 320;
               b.vx = clamp(b.vx * 0.55 + aimX + surfVx * 0.25, -560, 560);
@@ -3341,12 +4166,15 @@
                 state.comboTimer = 2.6;
                 if (state.combo > state.maxCombo) state.maxCombo = state.combo;
                 if (skillLv("autovalve") > 0) state.valveTimer += 1.35;
+                chargeOverdrive(18);
+                unlockAchievement("ach_just");
                 spawnRing(cp.x, cp.y, 46, "#ffe07d", 4);
                 spawnDamageText(cp.x, cp.y - 18, "★ JUST FLIP!", "#ffe27a", 1.12);
                 spawnParticles(cp.x, cp.y, 12, { color: "#ffe07d", speedMin: 90, speedMax: 230 });
                 addShake(4.2);
               } else {
                 if (skillLv("autovalve") > 0) state.valveTimer += 0.65;
+                chargeOverdrive(7.5);
                 spawnParticles(cp.x, cp.y, 8, { color: "#ff9b3d", speedMin: 70, speedMax: 190 });
               }
 
@@ -3402,19 +4230,29 @@
           }
 
           let hit = false;
-          for (const en of state.enemies) {
-            if (en.hp <= 0) continue;
-            const d = Math.hypot(bul.x - en.x, bul.y - en.y);
-            if (d < bul.r + (en.shape === "circle" ? en.r : en.w * 0.5)) {
-              damageEnemy(en, bul.dmg, bul.x, bul.y, {
-                allowProcs: Boolean(bul.allowProcs),
-                ignoreArmor: Boolean(bul.homing),
-                hitNy: bul.vy < 0 ? 1 : 0,
-                color: bul.color || "#ffe49e",
-                fromBullet: true,
-              });
+          // ゴールデン・コグとの弾丸衝突
+          if (state.goldenCog) {
+            const gc = state.goldenCog;
+            if (Math.hypot(bul.x - gc.x, bul.y - gc.y) < bul.r + gc.r) {
+              damageGoldenCog(bul.dmg, bul.x, bul.y);
               hit = true;
-              break;
+            }
+          }
+          if (!hit) {
+            for (const en of state.enemies) {
+              if (en.hp <= 0) continue;
+              const d = Math.hypot(bul.x - en.x, bul.y - en.y);
+              if (d < bul.r + (en.shape === "circle" ? en.r : en.w * 0.5)) {
+                damageEnemy(en, bul.dmg, bul.x, bul.y, {
+                  allowProcs: Boolean(bul.allowProcs),
+                  ignoreArmor: Boolean(bul.homing),
+                  hitNy: bul.vy < 0 ? 1 : 0,
+                  color: bul.color || "#ffe49e",
+                  fromBullet: true,
+                });
+                hit = true;
+                break;
+              }
             }
           }
           if (hit) state.bullets.splice(i, 1);
@@ -3432,16 +4270,26 @@
         let closestBottom = 0;
 
         for (const en of state.enemies) {
-          en.y += state.descentSpeed * dt;
-          en.rot += en.rotSpeed * dt;
+          // 冷凍蒸気バルブによる冷却スロー（降下速度55%低下）
+          let speedMult = 1.0;
+          if (en.chillTimer > 0) {
+            en.chillTimer = Math.max(0, en.chillTimer - dt);
+            speedMult = 0.45;
+          }
+          en.y += state.descentSpeed * speedMult * dt;
+          en.rot += en.rotSpeed * speedMult * dt;
           en.flash = Math.max(0, en.flash - dt * 6.5);
           en.hitSquash = Math.max(0, en.hitSquash - dt * 8);
 
           const bottomY = en.y + (en.shape === "circle" ? en.r : en.h * 0.5);
           if (bottomY > closestBottom) closestBottom = bottomY;
 
-          // デッドライン突破でゲームオーバー
+          // デッドライン突破：緊急蒸気バルブが残っていれば自動パージで起死回生！
           if (bottomY >= DEADLINE_Y) {
+            if (state.purgeCharges > 0) {
+              triggerEmergencyPurge();
+              return;
+            }
             triggerGameOver();
             return;
           }
@@ -3462,6 +4310,7 @@
 
         if (shouldSpawn) {
           state.wave += 1;
+          if (state.wave >= 10) unlockAchievement("ach_wave10");
           spawnWave(state.wave);
           state.waveTimer = Math.max(4.4, 7.6 - state.wave * 0.14);
         }
@@ -4071,6 +4920,20 @@
 
           ctx.restore();
 
+          // 冷凍蒸気バルブ：冷却中の敵に氷結ブルー発光リングを表示
+          if (en.chillTimer > 0) {
+            ctx.save();
+            ctx.translate(en.x, en.y);
+            ctx.strokeStyle = "rgba(130, 240, 255, 0.85)";
+            ctx.lineWidth = 2.6;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.arc(0, 0, (en.shape === "circle" ? en.r : en.w * 0.5) + 4, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
           // HP数値＆ミニゲージ表示（回転させず読みやすく）
           ctx.save();
           ctx.translate(en.x, en.y);
@@ -4440,6 +5303,53 @@
         }
       }
 
+      // 灼熱軌跡（マグマ・トレイル）燃焼ゾーン描画
+      function drawFlames() {
+        for (const fl of state.flames) {
+          const alpha = clamp(fl.life / (fl.maxLife || 1), 0, 1);
+          const r = fl.r * (0.75 + 0.25 * alpha);
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.72;
+          const g = ctx.createRadialGradient(fl.x, fl.y, 2, fl.x, fl.y, r);
+          g.addColorStop(0, "rgba(255, 236, 150, 0.9)");
+          g.addColorStop(0.5, "rgba(255, 110, 32, 0.65)");
+          g.addColorStop(1, "rgba(255, 50, 10, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(fl.x, fl.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 動くボーナス的「ゴールデン・コグ」描画
+      function drawGoldenCog() {
+        const gc = state.goldenCog;
+        if (!gc) return;
+        ctx.save();
+        ctx.translate(gc.x, gc.y);
+
+        // 黄金のオーラ
+        const halo = ctx.createRadialGradient(0, 0, gc.r * 0.3, 0, 0, gc.r * 2.1);
+        halo.addColorStop(0, "rgba(255, 226, 110, 0.55)");
+        halo.addColorStop(1, "rgba(255, 226, 110, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, gc.r * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawGearShape(0, 0, gc.r + 2, 12, gc.rot, gc.flash > 0.2 ? "#ffffff" : "#ffcf4d", "#fff6c4", 0.32);
+        drawRivet(0, 0, 4.5);
+
+        // HPバー
+        const ratio = clamp(gc.hp / gc.maxHp, 0, 1);
+        ctx.fillStyle = "rgba(15, 10, 5, 0.85)";
+        ctx.fillRect(-18, gc.r + 5, 36, 4);
+        ctx.fillStyle = "#ffe27a";
+        ctx.fillRect(-18, gc.r + 5, 36 * ratio, 4);
+        ctx.restore();
+      }
+
       function render() {
         ctx.save();
         ctx.scale(renderScale, renderScale);
@@ -4452,8 +5362,10 @@
         }
 
         drawBoardBackground();
+        drawFlames();
         drawBumpers();
         drawPrisms();
+        drawGoldenCog();
         drawEnemies();
         drawBulletsAndGems();
         drawFlipper("left");
@@ -4545,6 +5457,12 @@
         if (e.code === "KeyP" || e.code === "Escape") {
           togglePause();
         }
+        if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "Enter") {
+          if (state.mode === "playing" && state.overdrive >= 100) {
+            e.preventDefault();
+            triggerBoilerBurst();
+          }
+        }
       });
 
       window.addEventListener("keyup", (e) => {
@@ -4584,6 +5502,29 @@
       btnResume.addEventListener("click", togglePause);
       btnRestartFromPause.addEventListener("click", startGame);
       btnRetry.addEventListener("click", startGame);
+
+      // 手動必殺技：ボイラー・バーストボタン（キャンバスへのタッチ伝播を防ぐ）
+      btnOverdrive.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+      });
+      btnOverdrive.addEventListener("click", (e) => {
+        e.stopPropagation();
+        triggerBoilerBurst();
+      });
+
+      // 真鍮工房モーダル開閉＆全額返金リセット
+      function openWorkshop() {
+        audio.unlock();
+        renderWorkshopModal();
+        workshopModal.classList.remove("hidden");
+      }
+      btnWorkshopTitle.addEventListener("click", openWorkshop);
+      btnWorkshopGo.addEventListener("click", openWorkshop);
+      btnWsClose.addEventListener("click", () => {
+        workshopModal.classList.add("hidden");
+        refreshWorkshopBadges();
+      });
+      btnWsReset.addEventListener("click", refundWorkshop);
 
       // 3択モーダルのリロールボタン
       btnReroll.addEventListener("click", () => {
@@ -4628,6 +5569,7 @@
 
       // 初期化
       updateTitleRecords();
+      refreshWorkshopBadges();
       updateSoundButton();
       resizeCanvas();
       requestAnimationFrame(loop);
