@@ -1,0 +1,75 @@
+---
+title: Sairy Hub
+description: Bindの個人サイト。ゲーム感想・技術メモ・雑記と、自作の個人向けWebツールをまとめています。
+head:
+  - tag: title
+    content: Sairy Hub
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+ちょっとずつコンテンツを足していきます。
+
+---
+
+## About
+サイトや運営者についての詳細は [About](/about/) へ。
+
+---
+
+## Recent Posts
+
+<CardGrid>
+  <LinkCard
+    title="Steamcore Pinball"
+    description="スマホの片手操作で遊べるスチームパンク風ローグライト×ピンボールアクションゲーム。"
+    href="/tools/steamcore-pinball-guide/"
+  />
+  <LinkCard
+    title="応用情報技術者試験（科目B）重点学習ポイントの体系メモ"
+    description="情報セキュリティ・ネットワーク・DB・システム監査など科目Bの重点要素を体系整理。"
+    href="/tech/ap-study-log/"
+  />
+  <LinkCard
+    title="『ゴーストトリック』プレイ感想"
+    description="パズル寄りのゲーム性やテンポ感、ラストの感動まで振り返るプレイ感想。"
+    href="/review/review-ghosttrick/"
+  />
+  <LinkCard
+    title="英語学習カード＆クイズ"
+    description="ゲームから拾った英単語・熟語をフラッシュカードと4択クイズで復習できるWebツール。"
+    href="/tools/vocab-cards/"
+  />
+  <LinkCard
+    title="『シロナガス島への帰還』プレイ感想"
+    description="フルボイスの没入感やホラー・セーブ仕様の注意点、EXTRAストーリーの感想。"
+    href="/review/review-shironagasu/"
+  />
+  <LinkCard
+    title="応用情報技術者試験（CBT方式）受験体験記"
+    description="CBT方式での科目A・B対策、分野選択の方針、当日の立ち回り記録。"
+    href="/thoughts/ap-exam-report/"
+  />
+</CardGrid>
+
+---
+
+## Webツール
+
+<CardGrid>
+  <LinkCard
+    title="Steamcore Pinball"
+    description="スチームパンク風ローグライト×ピンボールアクションゲーム（PC・スマホ対応）。"
+    href="/tools/steamcore-pinball-guide/"
+  />
+  <LinkCard
+    title="英語学習カード＆クイズ"
+    description="スマホ片手操作に最適化したフラッシュカード＆4択クイズアプリ。"
+    href="/tools/vocab-cards/"
+  />
+  <LinkCard
+    title="話題提供トピック・ジェネレーター"
+    description="2つのランダム名詞を組み合わせて雑談や執筆のネタを提供するWebツール。"
+    href="/tools/topic-generator/"
+  />
+</CardGrid>
