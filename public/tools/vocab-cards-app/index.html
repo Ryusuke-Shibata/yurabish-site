@@ -470,12 +470,6 @@
       border-color: rgba(148, 163, 184, 0.32);
     }
 
-    .badge-source {
-      background-color: var(--purple-soft);
-      color: var(--purple);
-      border-color: rgba(167, 139, 250, 0.35);
-    }
-
     .badge-status-未着手 {
       background-color: rgba(100, 116, 139, 0.22);
       color: #cbd5e1;
@@ -1426,12 +1420,6 @@
             <option value="習得済">習得済</option>
           </select>
         </label>
-        <label class="filter-field is-full">
-          <span class="filter-label">出典</span>
-          <select id="filterSource" class="filter-select">
-            <option value="すべて">すべて</option>
-          </select>
-        </label>
       </div>
       <div class="filter-footer">
         <span id="filterMatchCount">該当: 0件</span>
@@ -1534,26 +1522,26 @@
        1. 公開TSV URL & 内蔵フォールバックマスタデータ（TSV形式）
        =========================================================================
        列構成（タブ区切り・1行目はヘッダー行）:
-       単語・表現	品詞	利用シーン	優先度	英訳	和訳	例文	習熟度	出典
+       単語・表現	品詞	利用シーン	優先度	英訳	和訳	例文	習熟度
        ※初回起動時やオフライン時（キャッシュ未作成時）のみ INITIAL_VOCAB_TSV を使用します。
        ※通常時は localStorage キャッシュを即座に表示し、裏側で MASTER_TSV_URL から最新を取得します。
     ========================================================================= */
     const MASTER_TSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRrlG8-egu6JpadLEiV5SAF6inaAV3C76ebzLJ_IozIJ1I22BWTPrS2UZW_1XrFLVs3DfAyBn_seLsJ/pub?gid=0&single=true&output=tsv';
 
     const INITIAL_VOCAB_TSV = `
-単語・表現	品詞	利用シーン	優先度	英訳	和訳	例文	習熟度	出典
-contradiction	名	両方	★★★	A combination of statements or facts that are opposed to one another and cannot both be true.	矛盾、食い違い	There is a clear contradiction between your testimony and the autopsy report.	未着手	Phoenix Wright: Ace Attorney
-alibi	名	日常	★★☆	A claim or piece of evidence that one was elsewhere when an act took place.	アリバイ、現場不在証明	The suspect had a solid alibi for the night of the incident.	未着手	Phoenix Wright: Ace Attorney
-negotiate	動	ビジネス	★★★	To try to reach an agreement or compromise through formal discussion.	交渉する、折り合いをつける	We need to negotiate better terms before signing the contract.	未着手	
-streamline	動	ビジネス	★★★	To make an organization or system more efficient and effective by simplifying processes.	効率化する、合理化する	The new tool helped us streamline our weekly reporting workflow.	未着手	
-resilient	形	両方	★★☆	Able to withstand or recover quickly from difficult conditions or setbacks.	回復力のある、しなやかで打たれ強い	A resilient system continues to operate smoothly even when a server fails.	未着手	
-prosecutor	名	日常	★☆☆	A legal official who conducts the case against a defendant in a criminal court.	検察官、検事	The prosecutor presented a decisive piece of evidence to the court.	未着手	Phoenix Wright: Ace Attorney
-on the same page	熟	ビジネス	★★★	Having the same understanding or agreeing about what needs to be done.	認識が一致している、同じ考えである	Let us hold a quick meeting to make sure everyone is on the same page.	未着手	
-jump to conclusions	熟	両方	★★★	To make a hasty judgment or decision without having all the facts.	早合点する、結論を急ぐ	Do not jump to conclusions before we hear the witness out.	未着手	Phoenix Wright: Ace Attorney
-figure out	熟	両方	★★★	To understand or solve something after thinking carefully about it.	理解する、解決策を見つけ出す	We finally figured out why the build failed on Android devices.	未着手	
-touch base	熟	ビジネス	★★☆	To briefly make or renew contact with someone to share updates.	軽く連絡を取る、近況を共有する	I will touch base with the design team tomorrow afternoon.	未着手	
-hang in there	熟	日常	★★☆	Used to encourage someone to remain persistent in a difficult situation.	踏ん張って、あきらめないで頑張って	The release week is tough, so hang in there—we are almost done.	未着手	
-call it a day	熟	日常	★☆☆	To decide to stop working or doing an activity for the rest of the day.	今日はここまでにしよう、切り上げる	We have finished all the critical tasks, so let us call it a day.	未着手	
+単語・表現	品詞	利用シーン	優先度	英訳	和訳	例文	習熟度
+contradiction	名	両方	★★★	A combination of statements or facts that are opposed to one another and cannot both be true.	矛盾、食い違い	There is a clear contradiction between your testimony and the autopsy report.	未着手
+alibi	名	日常	★★☆	A claim or piece of evidence that one was elsewhere when an act took place.	アリバイ、現場不在証明	The suspect had a solid alibi for the night of the incident.	未着手
+negotiate	動	ビジネス	★★★	To try to reach an agreement or compromise through formal discussion.	交渉する、折り合いをつける	We need to negotiate better terms before signing the contract.	未着手
+streamline	動	ビジネス	★★★	To make an organization or system more efficient and effective by simplifying processes.	効率化する、合理化する	The new tool helped us streamline our weekly reporting workflow.	未着手
+resilient	形	両方	★★☆	Able to withstand or recover quickly from difficult conditions or setbacks.	回復力のある、しなやかで打たれ強い	A resilient system continues to operate smoothly even when a server fails.	未着手
+prosecutor	名	日常	★☆☆	A legal official who conducts the case against a defendant in a criminal court.	検察官、検事	The prosecutor presented a decisive piece of evidence to the court.	未着手
+on the same page	熟	ビジネス	★★★	Having the same understanding or agreeing about what needs to be done.	認識が一致している、同じ考えである	Let us hold a quick meeting to make sure everyone is on the same page.	未着手
+jump to conclusions	熟	両方	★★★	To make a hasty judgment or decision without having all the facts.	早合点する、結論を急ぐ	Do not jump to conclusions before we hear the witness out.	未着手
+figure out	熟	両方	★★★	To understand or solve something after thinking carefully about it.	理解する、解決策を見つけ出す	We finally figured out why the build failed on Android devices.	未着手
+touch base	熟	ビジネス	★★☆	To briefly make or renew contact with someone to share updates.	軽く連絡を取る、近況を共有する	I will touch base with the design team tomorrow afternoon.	未着手
+hang in there	熟	日常	★★☆	Used to encourage someone to remain persistent in a difficult situation.	踏ん張って、あきらめないで頑張って	The release week is tough, so hang in there—we are almost done.	未着手
+call it a day	熟	日常	★☆☆	To decide to stop working or doing an activity for the rest of the day.	今日はここまでにしよう、切り上げる	We have finished all the critical tasks, so let us call it a day.	未着手
 `;
 
     /* =========================================================================
@@ -1679,8 +1667,7 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
         enDef: ['英訳', '英英定義', '英語定義', 'endef', 'en_def'],
         jaDef: ['和訳', '日本語訳', '意味', 'jadef', 'ja_def'],
         example: ['例文', 'example'],
-        status: ['習熟度', 'ステータス', '進捗', 'status'],
-        source: ['出典', 'ソース', 'タグ', 'source']
+        status: ['習熟度', 'ステータス', '進捗', 'status']
       };
 
       const colMap = {};
@@ -1728,8 +1715,7 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
         enDef: 4,
         jaDef: 5,
         example: 6,
-        status: 7,
-        source: 8
+        status: 7
       };
 
       const detectedHeaderMap = detectTsvColumnMap(rows[0]);
@@ -1782,8 +1768,7 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
           enDef: getCell(cols, 'enDef'),
           jaDef: getCell(cols, 'jaDef') || '(和訳未設定)',
           example: getCell(cols, 'example'),
-          status: defaultStatus,
-          source: getCell(cols, 'source')
+          status: defaultStatus
         });
       }
 
@@ -2142,12 +2127,12 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
 
     /**
      * スプレッドシート貼り付け用のTSV（タブ区切り）文字列を生成する
-     * 列構成: 単語・表現 / 品詞 / 利用シーン / 優先度 / 英訳 / 和訳 / 例文 / 習熟度 / 出典
+     * 列構成: 単語・表現 / 品詞 / 利用シーン / 優先度 / 英訳 / 和訳 / 例文 / 習熟度
      * @param {Array<Object>} items
      * @returns {string}
      */
     function buildExportTsv(items) {
-      const header = ['単語・表現', '品詞', '利用シーン', '優先度', '英訳', '和訳', '例文', '習熟度', '出典'];
+      const header = ['単語・表現', '品詞', '利用シーン', '優先度', '英訳', '和訳', '例文', '習熟度'];
       const rows = items.map((item) => [
         item.term,
         item.pos,
@@ -2156,8 +2141,7 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
         item.enDef,
         item.jaDef,
         item.example,
-        item.status,
-        item.source || ''
+        item.status
       ].map(sanitizeTsvCell).join('\t'));
       return [header.join('\t'), ...rows].join('\n');
     }
@@ -2248,8 +2232,7 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
         category: 'すべて',
         priority: 'すべて',
         scene: 'すべて',
-        status: 'すべて',
-        source: 'すべて'
+        status: 'すべて'
       },
       // フラッシュカード用セッション状態
       flashcard: {
@@ -2293,50 +2276,14 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
     }
 
     function getFilteredItems() {
-      const { category, priority, scene, status, source } = appState.filters;
+      const { category, priority, scene, status } = appState.filters;
       return appState.allItems.filter((item) => {
         if (category !== 'すべて' && item.category !== category) return false;
         if (priority !== 'すべて' && item.priority !== priority) return false;
         if (scene !== 'すべて' && item.scene !== scene) return false;
         if (status !== 'すべて' && item.status !== status) return false;
-        if (source !== 'すべて') {
-          if (source === '__NONE__') {
-            if (item.source) return false;
-          } else if (item.source !== source) {
-            return false;
-          }
-        }
         return true;
       });
-    }
-
-    /**
-     * 読み込んだ語彙データから出典（source）一覧を抽出し、フィルターの選択肢を動的更新する
-     */
-    function populateSourceFilterOptions() {
-      const selectEl = document.getElementById('filterSource');
-      if (!selectEl) return;
-
-      const sources = Array.from(
-        new Set(appState.allItems.map((item) => item.source).filter(Boolean))
-      ).sort((a, b) => a.localeCompare(b, 'ja'));
-
-      const hasEmptySource = appState.allItems.some((item) => !item.source);
-      const validValues = new Set(['すべて', ...sources]);
-      if (hasEmptySource) validValues.add('__NONE__');
-
-      if (!validValues.has(appState.filters.source)) {
-        appState.filters.source = 'すべて';
-      }
-
-      const optionsHtml = [
-        '<option value="すべて">すべて</option>',
-        ...sources.map((src) => `<option value="${escapeHtml(src)}">${escapeHtml(src)}</option>`),
-        ...(hasEmptySource ? ['<option value="__NONE__">出典なし</option>'] : [])
-      ].join('');
-
-      selectEl.innerHTML = optionsHtml;
-      selectEl.value = appState.filters.source;
     }
 
     function getActiveFilterCount() {
@@ -2443,20 +2390,13 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
        6. UI レンダリング
        ========================================================================= */
     function renderProgress() {
-      // 習熟度フィルター以外の条件（カテゴリ・優先度・シーン・出典）で絞った母集団に対して習得率を計算すると
+      // 習熟度フィルター以外の条件（カテゴリ・優先度・シーン）で絞った母集団に対して習得率を計算すると
       // 「未着手のみ」で学習中でも習得率バーが正しく伸びて直感的になる
-      const { category, priority, scene, source } = appState.filters;
+      const { category, priority, scene } = appState.filters;
       const scopeItems = appState.allItems.filter((item) => {
         if (category !== 'すべて' && item.category !== category) return false;
         if (priority !== 'すべて' && item.priority !== priority) return false;
         if (scene !== 'すべて' && item.scene !== scene) return false;
-        if (source !== 'すべて') {
-          if (source === '__NONE__') {
-            if (item.source) return false;
-          } else if (item.source !== source) {
-            return false;
-          }
-        }
         return true;
       });
 
@@ -2495,9 +2435,6 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
       if (appState.filters.priority !== 'すべて') chips.push(appState.filters.priority);
       if (appState.filters.scene !== 'すべて') chips.push(appState.filters.scene);
       if (appState.filters.status !== 'すべて') chips.push(appState.filters.status);
-      if (appState.filters.source !== 'すべて') {
-        chips.push(appState.filters.source === '__NONE__' ? '#出典なし' : `#${appState.filters.source}`);
-      }
 
       if (chips.length === 0) {
         chipsEl.innerHTML = '<span class="mini-chip">全データ表示</span>';
@@ -2528,9 +2465,6 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
     }
 
     function renderMetaBadges(item) {
-      const sourceBadge = item.source
-        ? `<span class="badge badge-source">#${escapeHtml(item.source)}</span>`
-        : '';
       const priorityClass = getPriorityBadgeClass(item.priority);
       return `
         <div class="badge-row">
@@ -2538,7 +2472,6 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
           <span class="badge badge-pos">${escapeHtml(item.pos)}</span>
           <span class="badge badge-scene">${escapeHtml(item.scene)}</span>
           <span class="badge badge-priority ${priorityClass}">${escapeHtml(item.priority)}</span>
-          ${sourceBadge}
         </div>
       `;
     }
@@ -3203,7 +3136,6 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
       const prevQuizAnswered = appState.quiz.selectedIndex !== null;
 
       appState.allItems = newItems;
-      populateSourceFilterOptions();
 
       if (!preservePosition || wasUntouchedStart) {
         rebuildCurrentModeSession();
@@ -3362,14 +3294,12 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
         category: 'すべて',
         priority: 'すべて',
         scene: 'すべて',
-        status: 'すべて',
-        source: 'すべて'
+        status: 'すべて'
       };
       document.getElementById('filterCategory').value = 'すべて';
       document.getElementById('filterPriority').value = 'すべて';
       document.getElementById('filterScene').value = 'すべて';
       document.getElementById('filterStatus').value = 'すべて';
-      document.getElementById('filterSource').value = 'すべて';
       rebuildCurrentModeSession();
       showToast('絞り込み条件を解除しました');
     }
@@ -3415,8 +3345,7 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
         ['filterCategory', 'category'],
         ['filterPriority', 'priority'],
         ['filterScene', 'scene'],
-        ['filterStatus', 'status'],
-        ['filterSource', 'source']
+        ['filterStatus', 'status']
       ];
       filterBindings.forEach(([elId, key]) => {
         document.getElementById(elId).addEventListener('change', (e) => {
@@ -3493,7 +3422,6 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
       document.getElementById('execResetBtn').addEventListener('click', async () => {
         await resetAllProgress();
         appState.allItems = await loadData();
-        populateSourceFilterOptions();
         closeSettings();
         rebuildCurrentModeSession();
         showToast('学習進捗をすべてリセットしました');
@@ -3511,7 +3439,6 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
       appState.master.sourceType = snapshot.sourceType;
       appState.master.updatedAt = snapshot.updatedAt;
 
-      populateSourceFilterOptions();
       bindStaticEvents();
       startFlashcardSession({ shuffle: true });
       renderAll();
