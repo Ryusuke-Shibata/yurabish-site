@@ -1,6 +1,6 @@
 ---
 title: Astro + Starlight サイトの全体改善メモ（SEO・自動化・セキュリティ・CI）
-description: Sairy Hub の初期構築後に実施した Phase 1・Phase 2 の改善記録。日本語ロケール・OGP・RSS・新着記事自動化・Webツール連携・Cloudflare Pages のセキュリティヘッダー（意図と仕組み）・GitHub Actions CI までまとめました。
+description: Sairy Hub の初期構築後に実施したサイト全体改善の記録。日本語ロケール・OGP・RSS・新着記事自動化・Webツール連携・Cloudflare Pages のセキュリティヘッダー（意図と仕組み）・GitHub Actions CI までまとめました。
 pubDate: 2026-12-23
 tags: [Astro, Starlight, Cloudflare Pages, セキュリティ, CI]
 tableOfContents: true
@@ -8,11 +8,11 @@ tableOfContents: true
 
 [AstroによるWebサイトの構築メモ](/tech/astro-setup-memo/) で立ち上げた Sairy Hub をしばらく運用し、記事や自作 Web ツールが増えてきたタイミングでサイト全体の棚卸しと改善を行いました。
 
-本記事では、**「初期設定のまま残っていた基盤の穴埋め（Phase 1）」**と**「自動化・セキュリティ・運用基盤の強化（Phase 2）」**で実施した内容を整理します。
+本記事では、初期設定のまま残っていた基盤の整備から、更新の自動化・セキュリティヘッダー・CI 導入まで、実施した内容をまとめています。
 
 ---
 
-## 1. サイト基盤・SEO / OGP・導線の整備（Phase 1）
+## 1. サイト基盤・SEO / OGP・導線の整備
 
 初期テンプレートからスタートしたままだと、見た目は動いていてもメタデータや検索・SNS共有まわりに意外と見落としが残ります。
 
@@ -44,7 +44,7 @@ starlight({
 
 ---
 
-## 2. コンテンツスキーマ拡張・新着自動化・RSS（Phase 2）
+## 2. コンテンツスキーマ拡張・新着自動化・RSS
 
 記事が増えるたびにトップページの「Recent Posts」を手書き更新するのは手間なので、スキーマを拡張して自動化しました。
 
