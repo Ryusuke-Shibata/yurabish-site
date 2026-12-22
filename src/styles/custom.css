@@ -1,0 +1,95 @@
+/* Sairy Hub カスタムスタイル（Sky ブルー基調の配色統一＆日本語読みやすさ調整） */
+
+:root {
+  /* ダークテーマ用アクセント（自作ツール・ファビコン・OGPと統一） */
+  --sl-color-accent-low: #0c2a3e;
+  --sl-color-accent: #38bdf8;
+  --sl-color-accent-high: #bae6fd;
+}
+
+:root[data-theme='light'] {
+  /* ライトテーマ用アクセント（コントラスト比を確保した Sky ブルー） */
+  --sl-color-accent-low: #e0f2fe;
+  --sl-color-accent: #0284c7;
+  --sl-color-accent-high: #0c4a6e;
+}
+
+/* 日本語記事の行間・段落リズムの最適化 */
+.sl-markdown-content {
+  line-height: 1.85;
+}
+
+.sl-markdown-content p {
+  margin-top: 1.05rem;
+}
+
+.sl-markdown-content h2 {
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--sl-color-hairline-light);
+}
+
+/* 記事タイトル下の公開日・更新日・タグ表示 */
+.sairy-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+  color: var(--sl-color-gray-3);
+}
+
+.sairy-article-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sairy-tag {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background-color: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  border: 1px solid color-mix(in srgb, var(--sl-color-accent) 35%, transparent);
+}
+
+/* Webツール解説ページの上部全画面ボタン・レスポンシブiframe */
+.sairy-tool-actions {
+  margin: 0.75rem 0 1rem;
+}
+
+.sairy-fullscreen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  background-color: var(--sl-color-accent);
+  color: #0b1120 !important;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.sairy-fullscreen-btn:hover {
+  filter: brightness(1.08);
+}
+
+.sairy-fullscreen-btn:active {
+  transform: scale(0.98);
+}
+
+:root[data-theme='light'] .sairy-fullscreen-btn {
+  color: #ffffff !important;
+}
+
+.sairy-tool-frame {
+  width: 100%;
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #0f172a;
+}

@@ -1,13 +1,19 @@
 ---
 title: Steamcore Pinball
 description: スマホの片手操作で遊べるスチームパンク風ローグライト×ピンボールアクションゲームです。
+pubDate: 2026-12-16
+tags: [Webツール, ゲーム]
 ---
 
 迫りくるクロックワーク軍団を真鍮の弾丸で粉砕し、エーテル結晶を集めて蒸気機関を強化していくローグライト×ピンボールアクションゲームです。スマホの縦画面・片手操作にも対応しています。
 
 ## ゲーム本体
 
-<iframe src="/tools/steamcore-pinball/index.html" style="width: 100%; height: 760px; border: none; border-radius: 12px; overflow: hidden;" title="Steamcore Pinball"></iframe>
+<div class="sairy-tool-actions">
+  <a class="sairy-fullscreen-btn" href="/tools/steamcore-pinball/index.html">全画面でプレイする（スマホ推奨） ↗</a>
+</div>
+
+<iframe src="/tools/steamcore-pinball/index.html" class="sairy-tool-frame" style="height: min(82dvh, 760px);" title="Steamcore Pinball"></iframe>
 
 [全画面でプレイする（スマホ推奨）](/tools/steamcore-pinball/index.html)
 

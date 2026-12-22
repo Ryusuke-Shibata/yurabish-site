@@ -14,11 +14,15 @@ export default defineConfig({
           lang: 'ja',
         },
       },
-      tableOfContents: false, // 右側の目次を非表示
+      tableOfContents: false, // 原則非表示（長文技術記事のみFrontmatterで個別有効化）
       pagefind: false,        // 検索バー（Search）を非表示
       pagination: false,      // ページ下部の「前の記事 / 次の記事」リンクを非表示
+      customCss: ['./src/styles/custom.css'],
+      components: {
+        PageTitle: './src/components/PageTitle.astro',
+      },
 
-      // デフォルトOGP画像（SNS共有時のカード表示用）
+      // デフォルトOGP画像・RSSフィード検出用リンク
       head: [
         {
           tag: 'meta',
@@ -32,6 +36,15 @@ export default defineConfig({
           attrs: {
             name: 'twitter:image',
             content: 'https://yurabish.com/og-default.png',
+          },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'alternate',
+            type: 'application/rss+xml',
+            title: 'Sairy Hub RSS',
+            href: '/rss.xml',
           },
         },
       ],

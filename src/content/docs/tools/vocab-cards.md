@@ -1,6 +1,8 @@
 ---
 title: 英語学習カード＆クイズ
 description: フラッシュカードと4択クイズを提供するWEBツールです。
+pubDate: 2026-12-11
+tags: [Webツール, 英語学習]
 ---
 
 プレイしたゲームからピックアップした英単語・熟語をフラッシュカードにしました。
@@ -8,7 +10,11 @@ description: フラッシュカードと4択クイズを提供するWEBツール
 
 ## アプリ本体
 
-<iframe src="/tools/vocab-cards-app/index.html" style="width: 100%; height: 840px; border: none; border-radius: 12px; overflow: hidden;" title="英語学習カード＆クイズ"></iframe>
+<div class="sairy-tool-actions">
+  <a class="sairy-fullscreen-btn" href="/tools/vocab-cards-app/index.html">全画面でアプリを開く（スマホ推奨） ↗</a>
+</div>
+
+<iframe src="/tools/vocab-cards-app/index.html" class="sairy-tool-frame" style="height: min(85dvh, 840px);" title="英語学習カード＆クイズ"></iframe>
 
 [全画面でアプリを開く](/tools/vocab-cards-app/index.html)
 

@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="2つのランダム名詞を組み合わせて雑談や思考のネタを提供するWebツールです。">
+  <meta property="og:title" content="話題提供トピック・ジェネレーター | Sairy Hub">
+  <meta property="og:description" content="2つのランダム名詞を組み合わせて雑談や思考のネタを提供するWebツールです。">
+  <meta property="og:image" content="https://yurabish.com/og-default.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>話題提供トピック・ジェネレーター</title>
   <style>
     :root {
@@ -137,6 +143,24 @@
         padding: 8px 14px;
       }
     }
+
+    /* 全画面表示時のみ表示するサイト復帰リンク */
+    .back-to-site {
+      display: none;
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .back-to-site:hover {
+      color: var(--accent-color);
+    }
+
+    body.is-standalone .back-to-site {
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -154,6 +178,7 @@
     </div>
 
     <button class="generate-btn" id="generateBtn" onclick="generateTopic()">話題を生成する</button>
+    <a class="back-to-site" href="/tools/topic-generator/">← Sairy Hub の解説ページへ戻る</a>
   </div>
 
   <script>
@@ -210,6 +235,11 @@
           btn.disabled = false;
         }
       }, 50);
+    }
+
+    // iframe 埋め込みではなく全画面単体表示の場合のみ戻るリンクを表示
+    if (window.self === window.top) {
+      document.body.classList.add('is-standalone');
     }
 
     // 初期化実行

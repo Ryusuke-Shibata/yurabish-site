@@ -1,0 +1,32 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+
+const { pubDate, updatedDate, tags } = Astro.locals.starlightRoute.entry.data;
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('ja-JP', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Tokyo',
+  });
+---
+
+<Default />
+{
+  (pubDate || updatedDate || (tags && tags.length > 0)) && (
+    <div class="sairy-article-meta">
+      {pubDate && <time datetime={pubDate.toISOString()}>公開: {formatDate(pubDate)}</time>}
+      {updatedDate && (
+        <time datetime={updatedDate.toISOString()}>更新: {formatDate(updatedDate)}</time>
+      )}
+      {tags && tags.length > 0 && (
+        <div class="sairy-article-tags">
+          {tags.map((tag) => (
+            <span class="sairy-tag">#{tag}</span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -2,7 +2,13 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#110d0a" />
+  <meta name="description" content="スマホの片手操作で遊べるスチームパンク風ローグライト×ピンボールアクションゲーム。" />
+  <meta property="og:title" content="Steamcore Pinball | Sairy Hub" />
+  <meta property="og:description" content="スマホの片手操作で遊べるスチームパンク風ローグライト×ピンボールアクションゲーム。" />
+  <meta property="og:image" content="https://yurabish.com/og-default.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>Steamcore Pinball - スチームパンク換装ピンボール</title>
   <style>
     :root {
@@ -563,6 +569,17 @@
     }
 
     .final-loadout strong { color: var(--brass-light); }
+
+    /* 全画面単体表示時のみ表示するサイト復帰リンク */
+    .back-to-hub {
+      display: none;
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    body.is-standalone .back-to-hub {
+      display: flex;
+    }
   </style>
 </head>
 <body>
@@ -588,6 +605,7 @@
             </div>
           </div>
           <div class="hud-actions">
+            <a href="/tools/steamcore-pinball-guide/" class="icon-btn back-to-hub" aria-label="Sairy Hub の解説ページへ戻る" title="Sairy Hub へ戻る">↩</a>
             <button id="btn-sound" class="icon-btn" type="button" aria-label="サウンド切替" title="サウンドON/OFF">🔊</button>
             <button id="btn-pause" class="icon-btn" type="button" aria-label="一時停止" title="一時停止">⏸</button>
           </div>
@@ -3704,6 +3722,11 @@
         updateGame(dt);
         render();
         requestAnimationFrame(loop);
+      }
+
+      // iframe 埋め込みではなく全画面単体表示の場合のみサイト復帰リンクを表示
+      if (window.self === window.top) {
+        document.body.classList.add("is-standalone");
       }
 
       updateTitleRecords();

@@ -1,6 +1,8 @@
 ---
 title: 話題提供トピック・ジェネレーター
 description: 2つのランダム名詞をピックアップして雑談や思考のネタを提供するWEBツールです。
+pubDate: 2026-11-10
+tags: [Webツール, ジェネレーター]
 ---
 
 2つの名詞をランダムに選出して表示するシンプルなツールです。
@@ -8,7 +10,11 @@ description: 2つのランダム名詞をピックアップして雑談や思考
 
 ## アプリ本体
 
-<iframe src="/tools/topic-generator-app/index.html" style="width: 100%; height: 420px; border: none; border-radius: 12px; overflow: hidden;" title="話題提供トピック・ジェネレーター"></iframe>
+<div class="sairy-tool-actions">
+  <a class="sairy-fullscreen-btn" href="/tools/topic-generator-app/index.html">全画面でアプリを開く ↗</a>
+</div>
+
+<iframe src="/tools/topic-generator-app/index.html" class="sairy-tool-frame" style="height: min(70dvh, 460px);" title="話題提供トピック・ジェネレーター"></iframe>
 
 [全画面でアプリを開く](/tools/topic-generator-app/index.html)
 

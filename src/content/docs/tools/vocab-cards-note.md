@@ -1,6 +1,8 @@
 ---
 title: 英語学習カード＆クイズ　制作小話
 description: フラッシュカードと4択クイズを提供するWEBツールの開発メモと小話です。
+pubDate: 2026-12-11
+tags: [Webツール, 制作小話, 英語学習]
 sidebar:
   hidden: true
 ---

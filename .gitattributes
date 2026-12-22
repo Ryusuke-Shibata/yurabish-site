@@ -1,0 +1,8 @@
+# 改行コードを LF に統一（Windows/Linux 間の CRLF 混在警告を防止）
+* text=auto eol=lf
+
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.ico binary

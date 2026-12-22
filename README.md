@@ -1,49 +1,48 @@
-# Starlight Starter Kit: Basics
+# Sairy Hub
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+Bind の個人サイト（https://yurabish.com）のリポジトリです。  
+**Astro + Starlight + Cloudflare Pages** を用いた軽量な静的サイトで、ゲーム感想・技術メモ・雑記と、1ファイル完結の個人向け Web ツールを公開しています。
 
-```
-npm create astro@latest -- --template starlight
-```
+## 技術スタック
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- **フレームワーク**: Astro + Starlight
+- **ホスティング**: Cloudflare Pages（`main` ブランチへのプッシュで自動デプロイ）
+- **配信機能**: Sitemap（`@astrojs/sitemap`）、RSS（`@astrojs/rss`）、セキュリティヘッダー（`public/_headers`）
+- **品質チェック**: `@astrojs/check` + TypeScript + GitHub Actions CI
 
-## 🚀 Project Structure
+## ディレクトリ構成
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
-
-```
+```text
 .
+├── .github/workflows/ci.yml  # Push / PR 時の型チェック＆ビルド検証
 ├── public/
+│   ├── _headers              # Cloudflare Pages セキュリティ・キャッシュヘッダー
+│   ├── favicon.svg           # サイトアイコン
+│   ├── og-default.png        # デフォルト OGP 画像
+│   ├── robots.txt            # クローラー向け Sitemap 案内
+│   └── tools/                # 個人向け Web ツール本体（原則 1 ファイル完結）
 ├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
+│   ├── assets/               # 記事内で利用する最適化対象画像
+│   ├── components/           # RecentPosts / PageTitle などのカスタムコンポーネント
+│   ├── content/docs/         # 記事本体（review / tech / thoughts / tools）
+│   ├── pages/rss.xml.ts      # RSS フィード生成
+│   ├── styles/custom.css     # 配色・タイポグラフィ調整
+│   └── content.config.ts     # コンテンツスキーマ（pubDate / updatedDate / tags）
 ├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+└── GEMINI.md                 # ワークスペース開発ルール
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+## 開発コマンド
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+| コマンド | 用途 |
+| :--- | :--- |
+| `npm install` | 依存パッケージのインストール |
+| `npm run dev` | ローカル開発サーバ起動（http://localhost:4321） |
+| `npm run check` | Astro / TypeScript の型・コンテンツチェック |
+| `npm run build` | 本番用静的ファイルを `dist/` へビルド |
+| `npm run preview` | ビルド成果物のローカルプレビュー |
 
-Static assets, like favicons, can be placed in the `public/` directory.
+## 記事・Webツールの追加ルール
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+- **記事**: `src/content/docs/<カテゴリ>/<ケバブケース名>.md` に作成し、`title` / `description` / `pubDate`（任意で `tags`・`tableOfContents`）を Frontmatter に記載します。
+- **Webツール**: 解説記事のルート（`/tools/<アプリ名>/`）と衝突しないよう、本体は原則 `public/tools/<アプリ名>-app/index.html` に 1 ファイル完結で配置し、解説記事を `src/content/docs/tools/<アプリ名>.md` に作成します。

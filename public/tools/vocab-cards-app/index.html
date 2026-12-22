@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Vocab Cards">
   <meta name="description" content="Android片手操作に最適化した英語学習フラッシュカード＆4択クイズアプリ">
+  <meta property="og:title" content="英語学習カード＆クイズ (Vocab Cards) | Sairy Hub">
+  <meta property="og:description" content="Android片手操作に最適化した英語学習フラッシュカード＆4択クイズアプリ">
+  <meta property="og:image" content="https://yurabish.com/og-default.png">
   <title>Vocab Cards</title>
   <!-- ホーム画面追加・タブ用のインラインSVGアイコン -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='10' y='14' width='44' height='36' rx='8' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='22' fill='%2338bdf8'%3EVC%3C/text%3E%3C/svg%3E">
@@ -1337,6 +1340,16 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* 全画面単体表示時のみ表示するサイト復帰リンク */
+    .back-to-hub {
+      display: none;
+      text-decoration: none;
+    }
+
+    body.is-standalone .back-to-hub {
+      display: inline-flex;
+    }
   </style>
 </head>
 <body>
@@ -1349,6 +1362,7 @@
           <h1 class="brand-title">Vocab Cards</h1>
         </div>
         <div class="header-actions">
+          <a href="/tools/vocab-cards/" class="icon-btn back-to-hub" aria-label="Sairy Hub へ戻る" title="解説ページへ戻る">← Hub</a>
           <button type="button" id="filterToggleBtn" class="icon-btn" aria-expanded="false" aria-controls="filterPanel">
             <span>絞り込み</span>
             <span id="filterCountBadge" class="filter-count-badge hidden">0</span>
@@ -3429,6 +3443,11 @@ call it a day	熟	日常	★☆☆	To decide to stop working or doing an activit
     }
 
     async function init() {
+      // iframe 内ではなく全画面単体表示の場合のみサイト復帰リンクを表示
+      if (window.self === window.top) {
+        document.body.classList.add('is-standalone');
+      }
+
       const userSettings = loadUserSettings();
       appState.speechRate = userSettings.speechRate;
 

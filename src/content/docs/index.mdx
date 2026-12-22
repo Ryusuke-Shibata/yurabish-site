@@ -7,50 +7,20 @@ head:
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import RecentPosts from '../../components/RecentPosts.astro';
 
 ちょっとずつコンテンツを足していきます。
 
 ---
 
 ## About
-サイトや運営者についての詳細は [About](/about/) へ。
+サイトや運営者についての詳細は [About](/about/) へ。更新通知は [RSS](/rss.xml) からも購読できます。
 
 ---
 
 ## Recent Posts
 
-<CardGrid>
-  <LinkCard
-    title="Steamcore Pinball"
-    description="スマホの片手操作で遊べるスチームパンク風ローグライト×ピンボールアクションゲーム。"
-    href="/tools/steamcore-pinball-guide/"
-  />
-  <LinkCard
-    title="応用情報技術者試験（科目B）重点学習ポイントの体系メモ"
-    description="情報セキュリティ・ネットワーク・DB・システム監査など科目Bの重点要素を体系整理。"
-    href="/tech/ap-study-log/"
-  />
-  <LinkCard
-    title="『ゴーストトリック』プレイ感想"
-    description="パズル寄りのゲーム性やテンポ感、ラストの感動まで振り返るプレイ感想。"
-    href="/review/review-ghosttrick/"
-  />
-  <LinkCard
-    title="英語学習カード＆クイズ"
-    description="ゲームから拾った英単語・熟語をフラッシュカードと4択クイズで復習できるWebツール。"
-    href="/tools/vocab-cards/"
-  />
-  <LinkCard
-    title="『シロナガス島への帰還』プレイ感想"
-    description="フルボイスの没入感やホラー・セーブ仕様の注意点、EXTRAストーリーの感想。"
-    href="/review/review-shironagasu/"
-  />
-  <LinkCard
-    title="応用情報技術者試験（CBT方式）受験体験記"
-    description="CBT方式での科目A・B対策、分野選択の方針、当日の立ち回り記録。"
-    href="/thoughts/ap-exam-report/"
-  />
-</CardGrid>
+<RecentPosts limit={6} />
 
 ---
 
