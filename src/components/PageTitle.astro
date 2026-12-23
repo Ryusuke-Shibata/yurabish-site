@@ -1,7 +1,20 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 
-const { pubDate, updatedDate, tags } = Astro.locals.starlightRoute.entry.data;
+const { entry } = Astro.locals.starlightRoute;
+const { title, pubDate, updatedDate, tags } = entry.data;
+
+const CATEGORY_LABELS: Record<string, string> = {
+  tools: 'Webツール',
+  tech: '技術メモ',
+  review: 'ゲーム感想',
+  thoughts: '雑記・体験記',
+};
+
+const showBreadcrumbs = entry.id !== 'index' && entry.id !== '404';
+const segments = entry.id.split('/');
+const categoryKey = segments.length > 1 ? segments[0] : null;
+const categoryLabel = categoryKey ? CATEGORY_LABELS[categoryKey] ?? categoryKey : null;
 
 const formatDate = (date: Date) =>
   date.toLocaleDateString('ja-JP', {
@@ -10,16 +23,49 @@ const formatDate = (date: Date) =>
     day: '2-digit',
     timeZone: 'Asia/Tokyo',
   });
+
+// 日本語記事の読了目安時間（500文字/分換算）
+const rawBody = entry.body ?? '';
+const plainText = rawBody
+  .replace(/```[\s\S]*?```/g, '')
+  .replace(/<[^>]+>/g, '')
+  .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+  .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+  .replace(/[#>*_`~|-]/g, '')
+  .replace(/\s+/g, '');
+const readingMinutes = pubDate && plainText.length > 0 ? Math.max(1, Math.ceil(plainText.length / 500)) : null;
 ---
 
-<Default />
 {
-  (pubDate || updatedDate || (tags && tags.length > 0)) && (
+  showBreadcrumbs && (
+    <nav class="sairy-breadcrumbs" aria-label="パンくずリスト">
+      <ol>
+        <li>
+          <a href="/">ホーム</a>
+        </li>
+        {categoryLabel && (
+          <>
+            <li aria-hidden="true" class="sairy-breadcrumb-sep">›</li>
+            <li><span>{categoryLabel}</span></li>
+          </>
+        )}
+        <li aria-hidden="true" class="sairy-breadcrumb-sep">›</li>
+        <li aria-current="page"><span>{title}</span></li>
+      </ol>
+    </nav>
+  )
+}
+
+<Default />
+
+{
+  (pubDate || updatedDate || readingMinutes || (tags && tags.length > 0)) && (
     <div class="sairy-article-meta">
       {pubDate && <time datetime={pubDate.toISOString()}>公開: {formatDate(pubDate)}</time>}
       {updatedDate && (
         <time datetime={updatedDate.toISOString()}>更新: {formatDate(updatedDate)}</time>
       )}
+      {readingMinutes && <span class="sairy-reading-time">読了目安: 約{readingMinutes}分</span>}
       {tags && tags.length > 0 && (
         <div class="sairy-article-tags">
           {tags.map((tag) => (

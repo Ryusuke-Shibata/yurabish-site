@@ -1,6 +1,7 @@
 ---
 title: "About"
 description: "Sairy Hubのサイト概要と運営者Bindについての紹介ページ。"
+tableOfContents: false
 ---
 
 ## Sairy Hubについて

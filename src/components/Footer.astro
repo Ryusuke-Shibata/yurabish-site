@@ -1,0 +1,65 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const showShare = entry.id !== 'index' && entry.id !== '404';
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://yurabish.com').toString();
+const shareText = `${entry.data.title} | Sairy Hub`;
+const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`;
+---
+
+{
+  showShare && (
+    <div class="sairy-share-bar" aria-label="この記事を共有">
+      <span class="sairy-share-label">この記事を共有</span>
+      <div class="sairy-share-actions">
+        <button
+          type="button"
+          class="sairy-share-btn"
+          data-sairy-copy-url={pageUrl}
+        >
+          URLをコピー
+        </button>
+        <a
+          class="sairy-share-btn"
+          href={xShareUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Xで共有 ↗
+        </a>
+      </div>
+    </div>
+  )
+}
+
+<Default />
+
+<div class="sairy-site-footer">
+  <span>© 2026 Bind / Sairy Hub</span>
+  <nav class="sairy-footer-links" aria-label="フッターリンク">
+    <a href="/">ホーム</a>
+    <a href="/about/">About</a>
+    <a href="/rss.xml">RSS</a>
+  </nav>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-sairy-copy-url]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const url = btn.dataset.sairyCopyUrl || window.location.href;
+      const defaultLabel = 'URLをコピー';
+      try {
+        await navigator.clipboard.writeText(url);
+        btn.textContent = 'コピーしました ✓';
+        btn.classList.add('is-copied');
+      } catch {
+        btn.textContent = 'コピーできませんでした';
+      }
+      window.setTimeout(() => {
+        btn.textContent = defaultLabel;
+        btn.classList.remove('is-copied');
+      }, 2000);
+    });
+  });
+</script>

@@ -14,12 +14,13 @@ export default defineConfig({
           lang: 'ja',
         },
       },
-      tableOfContents: false, // 原則非表示（長文技術記事のみFrontmatterで個別有効化）
-      pagefind: false,        // 検索バー（Search）を非表示
-      pagination: false,      // ページ下部の「前の記事 / 次の記事」リンクを非表示
+      tableOfContents: true,  // 右側の目次（TOC）を標準表示（トップ等のみFrontmatterで非表示）
+      pagefind: true,         // 静的サイト内検索を有効化
+      pagination: true,       // ページ下部の「前の記事 / 次の記事」ナビを有効化
       customCss: ['./src/styles/custom.css'],
       components: {
         PageTitle: './src/components/PageTitle.astro',
+        Footer: './src/components/Footer.astro',
       },
 
       // デフォルトOGP画像・RSSフィード検出用リンク

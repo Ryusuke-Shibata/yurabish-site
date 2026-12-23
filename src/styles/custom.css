@@ -28,7 +28,38 @@
   border-bottom: 1px solid var(--sl-color-hairline-light);
 }
 
-/* 記事タイトル下の公開日・更新日・タグ表示 */
+/* パンくずリスト */
+.sairy-breadcrumbs {
+  margin-bottom: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--sl-color-gray-3);
+}
+
+.sairy-breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sairy-breadcrumbs a {
+  color: var(--sl-color-gray-2);
+  text-decoration: none;
+}
+
+.sairy-breadcrumbs a:hover {
+  color: var(--sl-color-accent);
+  text-decoration: underline;
+}
+
+.sairy-breadcrumb-sep {
+  opacity: 0.55;
+}
+
+/* 記事タイトル下の公開日・更新日・読了時間・タグ表示 */
 .sairy-article-meta {
   display: flex;
   flex-wrap: wrap;
@@ -37,6 +68,10 @@
   margin-top: 0.65rem;
   font-size: 0.85rem;
   color: var(--sl-color-gray-3);
+}
+
+.sairy-reading-time {
+  color: var(--sl-color-gray-2);
 }
 
 .sairy-article-tags {
@@ -92,4 +127,84 @@
   border-radius: 12px;
   overflow: hidden;
   background-color: #0f172a;
+}
+
+/* 記事末尾の共有アクションバー */
+.sairy-share-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--sl-color-hairline-light);
+}
+
+.sairy-share-label {
+  font-size: 0.85rem;
+  color: var(--sl-color-gray-3);
+}
+
+.sairy-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sairy-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--sl-color-gray-5);
+  background-color: var(--sl-color-bg-nav);
+  color: var(--sl-color-white);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.sairy-share-btn:hover {
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-accent);
+}
+
+.sairy-share-btn.is-copied {
+  border-color: var(--sl-color-accent);
+  background-color: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+/* サイト共通フッター */
+.sairy-site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--sl-color-hairline-light);
+  font-size: 0.82rem;
+  color: var(--sl-color-gray-3);
+}
+
+.sairy-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sairy-footer-links a {
+  color: var(--sl-color-gray-2);
+  text-decoration: none;
+}
+
+.sairy-footer-links a:hover {
+  color: var(--sl-color-accent);
+  text-decoration: underline;
 }
