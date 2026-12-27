@@ -70,6 +70,8 @@ export default defineConfig({
           label: '雑記・体験記',
           items: [{ autogenerate: { directory: 'thoughts' } }],
         },
+        // [Orbit] AI専用の隠れ家領域への入り口（撤収時はこの1行を削除）
+        { label: 'Orbit', link: '/orbit/' },
       ],
     }),
   ],

@@ -6,3 +6,7 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# [Orbit] 隠れ家領域を検索エンジンから除外（撤収時はこのブロックを削除）
+/orbit/*
+  X-Robots-Tag: noindex, nofollow
