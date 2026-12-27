@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="2つのランダム名詞を組み合わせて雑談や思考のネタを提供するWebツールです。">
+  <meta name="description" content="日本語Wiktionaryの一般名詞からランダムに2語を組み合わせて雑談や思考のネタを提供するWebツールです。">
   <meta property="og:title" content="話題提供トピック・ジェネレーター | Sairy Hub">
-  <meta property="og:description" content="2つのランダム名詞を組み合わせて雑談や思考のネタを提供するWebツールです。">
+  <meta property="og:description" content="日本語Wiktionaryの一般名詞からランダムに2語を組み合わせて雑談や思考のネタを提供するWebツールです。">
   <meta property="og:image" content="https://yurabish.com/og-default.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>話題提供トピック・ジェネレーター</title>
@@ -20,6 +20,7 @@
       --accent-hover: #0284c7;
       --box-bg: #0f172a;
       --border-color: #334155;
+      --error-color: #fca5a5;
     }
 
     * {
@@ -36,43 +37,45 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      padding: 16px;
     }
 
     .container {
       background-color: var(--card-bg);
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       border-radius: 16px;
-      padding: 32px 24px;
+      padding: 28px 24px 24px;
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
       border: 1px solid var(--border-color);
       text-align: center;
     }
 
     h1 {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       color: var(--text-main);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       font-weight: 700;
     }
 
     .description {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-sub);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .topic-display {
       background-color: var(--box-bg);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 36px 16px;
-      margin-bottom: 24px;
-      min-height: 120px;
+      padding: 28px 16px;
+      margin-bottom: 14px;
+      min-height: 112px;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
+      gap: 10px;
     }
 
     .words-wrapper {
@@ -85,21 +88,78 @@
     }
 
     .word-badge {
-      font-size: 1.4rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.35rem;
       font-weight: 700;
       color: var(--accent-color);
       background-color: #1e293b;
       border: 1px solid var(--border-color);
       padding: 10px 18px;
       border-radius: 8px;
-      transition: transform 0.1s ease;
-      word-break: break-all;
+      text-decoration: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, opacity 0.12s ease;
+      word-break: break-word;
+    }
+
+    .word-badge[href]:hover {
+      border-color: var(--accent-color);
+      background-color: #24344d;
+      transform: translateY(-1px);
+    }
+
+    .word-badge.is-placeholder {
+      pointer-events: none;
+      color: var(--text-sub);
+    }
+
+    .word-badge .ext-icon {
+      font-size: 0.78rem;
+      opacity: 0.7;
+    }
+
+    .word-badge.is-placeholder .ext-icon {
+      display: none;
     }
 
     .multiply {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: bold;
       color: var(--text-sub);
+    }
+
+    .meaning-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 30px;
+      margin-bottom: 16px;
+    }
+
+    .meaning-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      background-color: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 12px;
+      text-decoration: none;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .meaning-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-color);
+      background-color: rgba(56, 189, 248, 0.1);
+    }
+
+    .meaning-btn.is-hidden {
+      display: none;
     }
 
     .generate-btn {
@@ -115,12 +175,12 @@
       transition: background-color 0.2s, transform 0.1s;
     }
 
-    .generate-btn:hover {
+    .generate-btn:hover:not(:disabled) {
       background-color: var(--accent-hover);
       color: #ffffff;
     }
 
-    .generate-btn:active {
+    .generate-btn:active:not(:disabled) {
       transform: scale(0.98);
     }
 
@@ -129,17 +189,38 @@
       cursor: not-allowed;
     }
 
+    .status-bar {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      min-height: 1.2em;
+    }
+
+    .status-bar.is-error {
+      color: var(--error-color);
+    }
+
+    .status-bar a {
+      color: var(--text-sub);
+      text-underline-offset: 2px;
+    }
+
+    .status-bar a:hover {
+      color: var(--accent-color);
+    }
+
     .shuffling .word-badge {
-      opacity: 0.6;
-      transform: scale(0.95);
+      opacity: 0.55;
+      transform: scale(0.96);
+      pointer-events: none;
     }
 
     @media (max-width: 480px) {
       .container {
-        padding: 24px 16px;
+        padding: 22px 16px 20px;
       }
       .word-badge {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         padding: 8px 14px;
       }
     }
@@ -147,7 +228,7 @@
     /* 全画面表示時のみ表示するサイト復帰リンク */
     .back-to-site {
       display: none;
-      margin-top: 18px;
+      margin-top: 14px;
       font-size: 0.82rem;
       color: var(--text-sub);
       text-decoration: none;
@@ -167,74 +248,320 @@
 
   <div class="container">
     <h1>🎲 話題提供ジェネレーター</h1>
-    <p class="description">2つの名詞をランダムにピックアップします</p>
+    <p class="description">Wiktionaryの日本語一般名詞から2語をランダムに抽出します</p>
 
     <div class="topic-display" id="topicDisplay">
       <div class="words-wrapper">
-        <span class="word-badge" id="word1">ボタンを</span>
+        <a class="word-badge is-placeholder" id="word1" target="_blank" rel="noopener noreferrer">
+          <span class="word-text">読み込み中</span>
+          <span class="ext-icon" aria-hidden="true">↗</span>
+        </a>
         <span class="multiply">×</span>
-        <span class="word-badge" id="word2">押してね</span>
+        <a class="word-badge is-placeholder" id="word2" target="_blank" rel="noopener noreferrer">
+          <span class="word-text">しばらくお待ちください</span>
+          <span class="ext-icon" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
 
-    <button class="generate-btn" id="generateBtn" onclick="generateTopic()">話題を生成する</button>
+    <div class="meaning-actions" id="meaningActions">
+      <a class="meaning-btn is-hidden" id="meaning1" target="_blank" rel="noopener noreferrer"></a>
+      <a class="meaning-btn is-hidden" id="meaning2" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+
+    <button class="generate-btn" id="generateBtn" onclick="generateTopic()" disabled>準備中...</button>
+    <p class="status-bar" id="statusBar">日本語 Wiktionary から語群を取得しています...</p>
     <a class="back-to-site" href="/tools/topic-generator/">← Sairy Hub の解説ページへ戻る</a>
   </div>
 
   <script>
-    let words = [];
+    // 日本語 Wiktionary の「カテゴリ:日本語 名詞」API エンドポイント
+    const WIKTIONARY_API = 'https://ja.wiktionary.org/w/api.php';
+    const CATEGORY_TITLE = 'Category:日本語_名詞';
 
-    // words.json から単語データを取得
-    async function loadWords() {
-      const btn = document.getElementById('generateBtn');
-      try {
-        const response = await fetch('./words.json');
-        if (!response.ok) throw new Error('Failed to load words.json');
-        words = await response.json();
-      } catch (error) {
-        console.error(error);
-        // フォールバック（ファイルが読み込めなかった場合の最小用単語）
-        words = ["AI", "サウナ", "ビール", "新幹線", "思考", "雑談"];
+    // 五十音ソートキー用の清音ひらがな（広範囲から均等に開始位置を散らす）
+    const KANA_FIRST = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわ';
+    const KANA_SECOND = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわん';
+
+    // 1回のAPI取得から抽出して保持する最大語数（同系統の語の連続を防ぐため間引く）
+    const MAX_PER_BATCH = 28;
+    // プール内に常に維持したいバッチ数の目安
+    const TARGET_BATCH_COUNT = 3;
+    // APIリクエストの最小間隔（ms）：レート制限を避けるため直列＋クールダウンを徹底
+    const MIN_FETCH_INTERVAL_MS = 1200;
+
+    // 取得済みバッチのリスト: { id: number, words: string[] }[]
+    let batches = [];
+    let nextBatchId = 1;
+    // セッション内ですでに表示した語を記録して重複出現を防止
+    const usedWords = new Set();
+    // リクエストの直列制御・クールダウン管理
+    let isFetching = false;
+    let lastFetchAt = 0;
+    let isShuffling = false;
+
+    const displayEl = document.getElementById('topicDisplay');
+    const btnEl = document.getElementById('generateBtn');
+    const statusEl = document.getElementById('statusBar');
+    const word1El = document.getElementById('word1');
+    const word2El = document.getElementById('word2');
+    const meaning1El = document.getElementById('meaning1');
+    const meaning2El = document.getElementById('meaning2');
+
+    // Wiktionary ページ URL を生成（意味確認はリンク遷移のみで行い、追加APIを消費しない）
+    function getWiktionaryUrl(word) {
+      return 'https://ja.wiktionary.org/wiki/' + encodeURIComponent(word);
+    }
+
+    // 一般名詞として話題に使いやすい日本語見出し語のみを残すフィルタ
+    function isValidJapaneseNoun(title) {
+      // ひらがな・カタカナ・漢字・長音符・踊り字のみ許可（英数字・記号・括弧付きは除外）
+      if (!/^[ぁ-んァ-ヶー一-龠々]+$/.test(title)) return false;
+      if (title.length > 10) return false;
+      // ひらがなのみの1〜2文字語は読み見出し・曖昧語が多いため除外（漢字1文字は残す）
+      if (/^[ぁ-ん]+$/.test(title) && title.length < 3) return false;
+      // カタカナ1文字は除外
+      if (/^[ァ-ヶー]+$/.test(title) && title.length < 2) return false;
+      return true;
+    }
+
+    // 配列をフィッシャー–イェーツ法でシャッフル
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ランダムな五十音ソートキーと探索方向を生成
+    function createRandomQueryParams() {
+      const k1 = KANA_FIRST[Math.floor(Math.random() * KANA_FIRST.length)];
+      const k2 = KANA_SECOND[Math.floor(Math.random() * KANA_SECOND.length)];
+      // 先頭・末尾の端を引いたときに件数不足にならないよう方向を調整
+      let dir = Math.random() < 0.5 ? 'asc' : 'desc';
+      if (k1 === 'あ' && k2 === 'あ') dir = 'asc';
+      if (k1 === 'わ') dir = 'desc';
+      return { prefix: k1 + k2, dir };
+    }
+
+    function setStatus(html, isError = false) {
+      statusEl.innerHTML = html;
+      statusEl.classList.toggle('is-error', isError);
+    }
+
+    function setCreditStatus() {
+      setStatus('出典: <a href="https://ja.wiktionary.org/wiki/Category:%E6%97%A5%E6%9C%AC%E8%AA%9E_%E5%90%8D%E8%A9%9E" target="_blank" rel="noopener noreferrer">日本語 Wiktionary（一般名詞）</a> / 単語クリックで意味を確認');
+    }
+
+    function getTotalAvailableWords() {
+      return batches.reduce((sum, b) => sum + b.words.length, 0);
+    }
+
+    // 語句バッジの表示更新（linkMode=true のときハイパーリンク有効）
+    function renderWordBadge(badgeEl, word, linkMode) {
+      const textEl = badgeEl.querySelector('.word-text');
+      textEl.textContent = word;
+      if (linkMode) {
+        badgeEl.href = getWiktionaryUrl(word);
+        badgeEl.classList.remove('is-placeholder');
+        badgeEl.title = `「${word}」を Wiktionary で開く`;
+      } else {
+        badgeEl.removeAttribute('href');
+        badgeEl.classList.add('is-placeholder');
+        badgeEl.removeAttribute('title');
       }
     }
 
-    function getRandom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
+    function renderMeaningButtons(w1, w2) {
+      if (!w1 || !w2) {
+        meaning1El.classList.add('is-hidden');
+        meaning2El.classList.add('is-hidden');
+        return;
+      }
+      meaning1El.href = getWiktionaryUrl(w1);
+      meaning1El.textContent = `📖 「${w1}」の意味を見る ↗`;
+      meaning1El.classList.remove('is-hidden');
+
+      meaning2El.href = getWiktionaryUrl(w2);
+      meaning2El.textContent = `📖 「${w2}」の意味を見る ↗`;
+      meaning2El.classList.remove('is-hidden');
     }
 
-    function generateTopic() {
-      if (words.length < 2) return;
+    // Wiktionary API からランダムな開始位置の1バッチ（最大200件→間引いて保持）を直列取得
+    async function fetchOneBatch() {
+      if (isFetching) return false;
 
-      const display = document.getElementById('topicDisplay');
-      const btn = document.getElementById('generateBtn');
-      const w1Elem = document.getElementById('word1');
-      const w2Elem = document.getElementById('word2');
+      const waitMs = MIN_FETCH_INTERVAL_MS - (Date.now() - lastFetchAt);
+      if (waitMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
 
-      btn.disabled = true;
-      display.classList.add('shuffling');
+      isFetching = true;
+      lastFetchAt = Date.now();
+
+      try {
+        const { prefix, dir } = createRandomQueryParams();
+        const params = new URLSearchParams({
+          action: 'query',
+          list: 'categorymembers',
+          cmtitle: CATEGORY_TITLE,
+          cmnamespace: '0',
+          cmsort: 'sortkey',
+          cmdir: dir,
+          cmstartsortkeyprefix: prefix,
+          cmlimit: '200',
+          format: 'json',
+          origin: '*'
+        });
+
+        const response = await fetch(`${WIKTIONARY_API}?${params.toString()}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const members = data?.query?.categorymembers || [];
+        const existingInPool = new Set(batches.flatMap((b) => b.words));
+
+        // フィルタ適用＆重複除去のうえ、ランダムに間引いて同系統語の偏りを抑える
+        const candidates = shuffleArray(
+          members
+            .map((m) => m.title)
+            .filter((title) => isValidJapaneseNoun(title) && !usedWords.has(title) && !existingInPool.has(title))
+        ).slice(0, MAX_PER_BATCH);
+
+        if (candidates.length > 0) {
+          batches.push({ id: nextBatchId++, words: candidates });
+          return true;
+        }
+        return false;
+      } catch (error) {
+        console.error('Wiktionary fetch failed:', error);
+        return false;
+      } finally {
+        isFetching = false;
+      }
+    }
+
+    // プール残量に応じて裏側から静かに1バッチ補充する
+    async function replenishIfNeeded() {
+      batches = batches.filter((b) => b.words.length > 0);
+      if (batches.length < TARGET_BATCH_COUNT || getTotalAvailableWords() < 24) {
+        await fetchOneBatch();
+      }
+    }
+
+    // 異なる取得バッチから優先的に2語を抜き出す（関連語・同じ頭文字のペアを防止）
+    function pickTwoDistinctWords() {
+      batches = batches.filter((b) => b.words.length > 0);
+      if (getTotalAvailableWords() < 2) return null;
+
+      let b1Index;
+      let b2Index;
+
+      if (batches.length >= 2) {
+        b1Index = Math.floor(Math.random() * batches.length);
+        do {
+          b2Index = Math.floor(Math.random() * batches.length);
+        } while (b2Index === b1Index);
+      } else {
+        b1Index = 0;
+        b2Index = 0;
+      }
+
+      const b1 = batches[b1Index];
+      const w1 = b1.words.pop();
+      usedWords.add(w1);
+
+      const b2 = batches[b2Index];
+      const w2 = b2.words.pop();
+      usedWords.add(w2);
+
+      batches = batches.filter((b) => b.words.length > 0);
+      return [w1, w2];
+    }
+
+    // シャッフル演出用の仮表示単語をプールから取得
+    function getSampleWordForShuffle() {
+      const all = batches.flatMap((b) => b.words);
+      if (all.length === 0) return '・・・';
+      return all[Math.floor(Math.random() * all.length)];
+    }
+
+    async function generateTopic() {
+      if (isShuffling) return;
+
+      // プールが枯渇している場合は再取得を試みる
+      if (getTotalAvailableWords() < 2) {
+        btnEl.disabled = true;
+        btnEl.textContent = '語群を取得中...';
+        setStatus('日本語 Wiktionary から語群を取得しています...');
+        const ok = await fetchOneBatch();
+        if (!ok || getTotalAvailableWords() < 2) {
+          btnEl.disabled = false;
+          btnEl.textContent = '再試行する';
+          setStatus('Wiktionary から取得できませんでした。少し待ってから再度お試しください。', true);
+          return;
+        }
+        setCreditStatus();
+      }
+
+      isShuffling = true;
+      btnEl.disabled = true;
+      displayEl.classList.add('shuffling');
+      renderMeaningButtons(null, null);
 
       let count = 0;
       const timer = setInterval(() => {
-        w1Elem.textContent = getRandom(words);
-        w2Elem.textContent = getRandom(words);
+        renderWordBadge(word1El, getSampleWordForShuffle(), false);
+        renderWordBadge(word2El, getSampleWordForShuffle(), false);
         count++;
 
-        if (count > 8) {
+        if (count > 7) {
           clearInterval(timer);
 
-          let w1 = getRandom(words);
-          let w2 = getRandom(words);
-          while (w1 === w2 && words.length > 1) {
-            w2 = getRandom(words);
+          const pair = pickTwoDistinctWords();
+          if (pair) {
+            const [w1, w2] = pair;
+            renderWordBadge(word1El, w1, true);
+            renderWordBadge(word2El, w2, true);
+            renderMeaningButtons(w1, w2);
+            setCreditStatus();
           }
 
-          w1Elem.textContent = w1;
-          w2Elem.textContent = w2;
+          displayEl.classList.remove('shuffling');
+          btnEl.textContent = '話題を生成する';
+          btnEl.disabled = false;
+          isShuffling = false;
 
-          display.classList.remove('shuffling');
-          btn.disabled = false;
+          // 消費した分を裏側で1バッチだけ補充しておく
+          replenishIfNeeded();
         }
       }, 50);
+    }
+
+    // 初期ロード：まず1バッチ取って操作可能にし、続けて別位置のバッチを裏で追加
+    async function init() {
+      const ok = await fetchOneBatch();
+      if (!ok || getTotalAvailableWords() < 2) {
+        renderWordBadge(word1El, '取得エラー', false);
+        renderWordBadge(word2El, '再試行してね', false);
+        btnEl.textContent = '再試行する';
+        btnEl.disabled = false;
+        setStatus('Wiktionary から取得できませんでした。通信環境をご確認のうえ再試行してください。', true);
+        return;
+      }
+
+      renderWordBadge(word1El, 'ボタンを', false);
+      renderWordBadge(word2El, '押してね', false);
+      btnEl.textContent = '話題を生成する';
+      btnEl.disabled = false;
+      setCreditStatus();
+
+      // 異なる五十音領域のバッチを裏側で1つ追加し、初回生成から異領域ペアになるようにする
+      await fetchOneBatch();
     }
 
     // iframe 埋め込みではなく全画面単体表示の場合のみ戻るリンクを表示
@@ -242,8 +569,7 @@
       document.body.classList.add('is-standalone');
     }
 
-    // 初期化実行
-    loadWords();
+    init();
   </script>
 </body>
 </html>
