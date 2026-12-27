@@ -1,7 +1,7 @@
 ---
 title: "Sairy Hub 構成・運用ログ"
 description: "Astro + Starlight と Cloudflare Pages で構築・運用している Sairy Hub の現在の構成と、初期構築から継続改善までの更新ログ。"
-pubDate: 2026-12-24
+pubDate: 2026-11-01
 tags: [Astro, Starlight, Cloudflare Pages, セキュリティ, CI]
 ---
 
