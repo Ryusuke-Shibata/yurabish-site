@@ -1,15 +1,32 @@
 ---
 import Default from '@astrojs/starlight/components/Footer.astro';
+import RelatedPosts from './RelatedPosts.astro';
 
 const { entry } = Astro.locals.starlightRoute;
-const showShare = entry.id !== 'index' && entry.id !== '404';
-const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://yurabish.com').toString();
+const pathname = Astro.url.pathname;
+const isTagPage = pathname === '/tags' || pathname.startsWith('/tags/');
+const isArticle = entry.id !== 'index' && entry.id !== '404' && !isTagPage;
+const showRelated = isArticle && Boolean(entry.data.pubDate);
+const currentCategory = entry.id.includes('/') ? entry.id.split('/')[0] : null;
+
+const pageUrl = new URL(pathname, Astro.site ?? 'https://yurabish.com').toString();
 const shareText = `${entry.data.title} | Sairy Hub`;
 const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`;
 ---
 
 {
-  showShare && (
+  showRelated && (
+    <RelatedPosts
+      currentId={entry.id}
+      currentTags={entry.data.tags}
+      currentCategory={currentCategory}
+      limit={3}
+    />
+  )
+}
+
+{
+  isArticle && (
     <div class="sairy-share-bar" aria-label="この記事を共有">
       <span class="sairy-share-label">この記事を共有</span>
       <div class="sairy-share-actions">
@@ -40,6 +57,7 @@ const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareTex
   <nav class="sairy-footer-links" aria-label="フッターリンク">
     <a href="/">ホーム</a>
     <a href="/about/">About</a>
+    <a href="/tags/">タグ一覧</a>
     <a href="/rss.xml">RSS</a>
   </nav>
 </div>

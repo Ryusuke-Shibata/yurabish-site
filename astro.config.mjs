@@ -54,6 +54,7 @@ export default defineConfig({
       sidebar: [
         { label: 'ホーム', link: '/' },
         { label: 'About', slug: 'about' },
+        { label: 'タグ一覧', link: '/tags/' },
         {
           label: 'Webツール',
           items: [{ autogenerate: { directory: 'tools' } }],

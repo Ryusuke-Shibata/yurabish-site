@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "check:links": "node scripts/check-links.mjs",
     "check:orbit": "node .ai-orbit/check.mjs",
     "astro": "astro"
   },

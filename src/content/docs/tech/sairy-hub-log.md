@@ -188,8 +188,3 @@ Cloudflare Pages 側のビルド設定は以下の通りです（現在も変更
 1. `src/content/docs/` 配下に Markdown ファイルを作成・編集する。
 2. コミット＆Push を実行する。
 3. GitHub Actions で型・ビルドチェックが走り、並行して Cloudflare Pages が検知して約1〜2分で本番サイトへ自動反映される。
-
----
-
-## 関連記事
-- [応用情報技術者試験（科目B）重点学習ポイントの体系メモ](/tech/ap-study-log/)

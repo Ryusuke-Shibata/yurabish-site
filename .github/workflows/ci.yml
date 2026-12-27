@@ -27,3 +27,6 @@ jobs:
 
       - name: Run Astro production build
         run: npm run build
+
+      - name: Check broken internal links
+        run: npm run check:links

@@ -1,0 +1,73 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs', ({ data }) => Boolean(data.tags && data.tags.length > 0));
+  const tagMap = new Map<string, CollectionEntry<'docs'>[]>();
+
+  for (const entry of docs) {
+    for (const tag of entry.data.tags ?? []) {
+      const list = tagMap.get(tag) ?? [];
+      list.push(entry);
+      tagMap.set(tag, list);
+    }
+  }
+
+  return Array.from(tagMap.entries()).map(([tag, entries]) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: entries.sort((a, b) => {
+        const diff = (b.data.pubDate?.valueOf() ?? 0) - (a.data.pubDate?.valueOf() ?? 0);
+        return diff !== 0 ? diff : a.id.localeCompare(b.id);
+      }),
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: CollectionEntry<'docs'>[];
+}
+
+const { tag, posts } = Astro.props;
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('ja-JP', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Tokyo',
+  });
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `#${tag}`,
+    description: `「#${tag}」タグが付いた記事一覧（${posts.length}件）。`,
+    tableOfContents: false,
+  }}
+>
+  <div class="sairy-tag-header">
+    <span>該当記事：{posts.length}件</span>
+    <a href="/tags/">← すべてのタグ一覧へ</a>
+  </div>
+
+  <CardGrid>
+    {
+      posts.map((post) => {
+        const slug = post.id.replace(/\/index$/, '');
+        const datePrefix = post.data.pubDate ? `${formatDate(post.data.pubDate)} — ` : '';
+        return (
+          <LinkCard
+            title={post.data.title}
+            description={`${datePrefix}${post.data.description ?? ''}`}
+            href={`/${slug}/`}
+          />
+        );
+      })
+    }
+  </CardGrid>
+</StarlightPage>

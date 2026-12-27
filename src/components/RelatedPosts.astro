@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+interface Props {
+  currentId: string;
+  currentTags?: string[];
+  currentCategory: string | null;
+  limit?: number;
+}
+
+const { currentId, currentTags = [], currentCategory, limit = 3 } = Astro.props;
+
+const tagSet = new Set(currentTags);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('ja-JP', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Tokyo',
+  });
+
+const candidates = await getCollection(
+  'docs',
+  ({ id, data }) => id !== currentId && Boolean(data.pubDate) && !data.sidebar?.hidden
+);
+
+// 共通タグ（+3点/個）と同カテゴリ（+2点）でスコアリングし、関連度の高い順に抽出
+const related = candidates
+  .map((post) => {
+    const postCategory = post.id.includes('/') ? post.id.split('/')[0] : null;
+    const sharedTags = (post.data.tags ?? []).filter((t) => tagSet.has(t)).length;
+    const sameCategory = currentCategory && postCategory === currentCategory ? 1 : 0;
+    const score = sharedTags * 3 + sameCategory * 2;
+    return { post, score };
+  })
+  .filter(({ score }) => score > 0)
+  .sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const dateDiff = (b.post.data.pubDate?.valueOf() ?? 0) - (a.post.data.pubDate?.valueOf() ?? 0);
+    return dateDiff !== 0 ? dateDiff : a.post.id.localeCompare(b.post.id);
+  })
+  .slice(0, limit)
+  .map(({ post }) => post);
+---
+
+{
+  related.length > 0 && (
+    <section class="sairy-related-posts" aria-labelledby="sairy-related-heading">
+      <h2 id="sairy-related-heading">関連記事</h2>
+      <CardGrid>
+        {related.map((post) => {
+          const slug = post.id.replace(/\/index$/, '');
+          const datePrefix = post.data.pubDate ? `${formatDate(post.data.pubDate)} — ` : '';
+          return (
+            <LinkCard
+              title={post.data.title}
+              description={`${datePrefix}${post.data.description ?? ''}`}
+              href={`/${slug}/`}
+            />
+          );
+        })}
+      </CardGrid>
+    </section>
+  )
+}
