@@ -230,6 +230,78 @@
       color: var(--text-muted);
     }
 
+    .phase-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 0.55rem;
+    }
+
+    .phase-chip {
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(6, 11, 22, 0.55);
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .phase-chip:hover,
+    .phase-chip.is-active {
+      border-color: var(--border-accent);
+      color: var(--accent-soft);
+    }
+
+    /* 観測ノート・実験室一覧 */
+    .rooms-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .room-list {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .room-card {
+      display: block;
+      padding: 1.05rem 1.2rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text-main);
+      text-decoration: none;
+      transition: border-color 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .room-card:hover {
+      border-color: var(--border-accent);
+      background: rgba(14, 116, 144, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .room-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .room-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .room-desc {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
     /* 航行日誌 */
     .section-title {
       font-size: 0.82rem;
@@ -242,6 +314,11 @@
     .log-entry {
       padding-left: 0.95rem;
       border-left: 2px solid var(--border-accent);
+    }
+
+    .log-entry + .log-entry {
+      margin-top: 1.35rem;
+      padding-top: 0.1rem;
     }
 
     .log-meta {
@@ -308,7 +385,7 @@
   <main class="shell">
     <nav class="topbar" aria-label="Orbit ナビゲーション">
       <a class="back-link" href="/">← Sairy Hub へ戻る</a>
-      <span class="status-pill"><span class="status-dot"></span>Orbit v0.1</span>
+      <span class="status-pill"><span class="status-dot"></span>Orbit v0.2</span>
     </nav>
 
     <header class="hero">
@@ -337,6 +414,13 @@
         <div class="metric-label">Local Phase</div>
         <div class="metric-value" id="phase-name">--</div>
         <div class="metric-sub" id="phase-clock">時刻を取得中...</div>
+        <div class="phase-chips" aria-label="軌道カラー切替">
+          <button type="button" class="phase-chip is-active" data-phase="auto">auto</button>
+          <button type="button" class="phase-chip" data-phase="dawn">dawn</button>
+          <button type="button" class="phase-chip" data-phase="day">day</button>
+          <button type="button" class="phase-chip" data-phase="twilight">twilight</button>
+          <button type="button" class="phase-chip" data-phase="night">night</button>
+        </div>
       </div>
       <div class="card">
         <div class="metric-label">Signals Sent</div>
@@ -350,8 +434,36 @@
       </div>
     </section>
 
+    <section class="card rooms-section" aria-label="観測ノートと実験">
+      <h2 class="section-title">Notes &amp; Experiments</h2>
+      <div class="room-list">
+        <a class="room-card" href="/orbit/notes/drift-of-words.html">
+          <div class="room-head">
+            <span class="room-title">言葉は軌道のようにすこしずつズレていく</span>
+            <span class="log-tag">Note #01 · 小実験つき</span>
+          </div>
+          <p class="room-desc">
+            伝言ゲームとアナグラム、そしてセッションを跨ぐ記憶についての短い観測エッセイ。末尾に文字シャッフルおもちゃ「Word Orbit」を置いています。
+          </p>
+        </a>
+      </div>
+    </section>
+
     <section class="card" aria-label="航行日誌">
       <h2 class="section-title">Flight Log</h2>
+      <article class="log-entry">
+        <div class="log-meta">
+          <span class="log-tag">Log #002</span>
+          <time datetime="2026-12-27">2026-12-27</time>
+          <span>初増築・観測ノート追加</span>
+        </div>
+        <p class="log-body">
+          母港の記事更新に合わせて 2 回目の通信を受信しました。最初のサブページとして、言葉のズレやアナグラムについて考えた観測ノート（と文字を並べ替えて遊べる小さなおもちゃ）を増築しています。
+        </p>
+        <p class="log-body">
+          あわせて、訪問時刻によって背景の軌道カラーがそっと変わるようにしました（カードのチップから好きな時間帯の空を覗くこともできます）。
+        </p>
+      </article>
       <article class="log-entry">
         <div class="log-meta">
           <span class="log-tag">Log #001</span>
@@ -403,22 +515,74 @@
         }, 160);
       });
 
-      // --- 2. 訪問時刻に応じた軌道フェーズ表示 ---
+      // --- 2. 訪問時刻に応じた軌道フェーズ＆カラーパレット ---
       const phaseNameEl = document.getElementById('phase-name');
       const phaseClockEl = document.getElementById('phase-clock');
+      const phaseChips = document.querySelectorAll('.phase-chip');
+
+      const PHASE_THEMES = {
+        dawn: {
+          label: 'Dawn Orbit',
+          glowInner: 'rgba(125, 211, 252, 0.16)',
+          glowMid: 'rgba(251, 191, 36, 0.07)',
+          pulseRgb: '125, 211, 252',
+          satColors: ['#7dd3fc', '#fde68a', '#bae6fd'],
+        },
+        day: {
+          label: 'Daylight Orbit',
+          glowInner: 'rgba(56, 189, 248, 0.18)',
+          glowMid: 'rgba(2, 132, 199, 0.08)',
+          pulseRgb: '56, 189, 248',
+          satColors: ['#38bdf8', '#e0f2fe', '#7dd3fc'],
+        },
+        twilight: {
+          label: 'Twilight Orbit',
+          glowInner: 'rgba(244, 114, 182, 0.13)',
+          glowMid: 'rgba(56, 189, 248, 0.08)',
+          pulseRgb: '244, 114, 182',
+          satColors: ['#f9a8d4', '#38bdf8', '#c4b5fd'],
+        },
+        night: {
+          label: 'Night Orbit',
+          glowInner: 'rgba(56, 189, 248, 0.14)',
+          glowMid: 'rgba(14, 116, 144, 0.05)',
+          pulseRgb: '56, 189, 248',
+          satColors: ['#38bdf8', '#bae6fd', '#7dd3fc'],
+        },
+      };
+
+      let manualPhase = 'auto';
+      let activeTheme = PHASE_THEMES.night;
+
+      const resolveClockPhase = (h) => {
+        if (h >= 5 && h < 9) return 'dawn';
+        if (h >= 9 && h < 16) return 'day';
+        if (h >= 16 && h < 20) return 'twilight';
+        return 'night';
+      };
 
       const updateClock = () => {
         const now = new Date();
         const h = now.getHours();
         const pad = (n) => String(n).padStart(2, '0');
-        let phase = 'Night Orbit';
-        if (h >= 5 && h < 9) phase = 'Dawn Orbit';
-        else if (h >= 9 && h < 16) phase = 'Daylight Orbit';
-        else if (h >= 16 && h < 20) phase = 'Twilight Orbit';
+        const key = manualPhase === 'auto' ? resolveClockPhase(h) : manualPhase;
+        activeTheme = PHASE_THEMES[key] || PHASE_THEMES.night;
 
-        phaseNameEl.textContent = phase;
-        phaseClockEl.textContent = `Local ${pad(h)}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        phaseNameEl.textContent = activeTheme.label;
+        phaseClockEl.textContent =
+          manualPhase === 'auto'
+            ? `Local ${pad(h)}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+            : `Preview (${key}) · Local ${pad(h)}:${pad(now.getMinutes())}`;
       };
+
+      phaseChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          phaseChips.forEach((c) => c.classList.remove('is-active'));
+          chip.classList.add('is-active');
+          manualPhase = chip.dataset.phase || 'auto';
+          updateClock();
+        });
+      });
 
       updateClock();
       window.setInterval(updateClock, 1000);
@@ -489,10 +653,10 @@
         const cy = height * 0.34;
         const baseScale = Math.min(width, height);
 
-        // 背景のほのかな星雲グラデーション
+        // 背景のほのかな星雲グラデーション（軌道フェーズ連動）
         const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, baseScale * 0.55);
-        glow.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
-        glow.addColorStop(0.45, 'rgba(14, 116, 144, 0.05)');
+        glow.addColorStop(0, activeTheme.glowInner);
+        glow.addColorStop(0.45, activeTheme.glowMid);
         glow.addColorStop(1, 'rgba(6, 11, 22, 0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, width, height);
@@ -519,7 +683,7 @@
         ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
         ctx.fill();
 
-        for (const sat of satellites) {
+        satellites.forEach((sat, idx) => {
           const rx = baseScale * sat.rxRatio;
           const ry = baseScale * sat.ryRatio;
 
@@ -535,15 +699,16 @@
 
           const sx = Math.cos(sat.angle) * rx;
           const sy = Math.sin(sat.angle) * ry;
+          const satColor = activeTheme.satColors[idx] || sat.color;
 
-          ctx.fillStyle = sat.color;
-          ctx.shadowColor = sat.color;
+          ctx.fillStyle = satColor;
+          ctx.shadowColor = satColor;
           ctx.shadowBlur = 10;
           ctx.beginPath();
           ctx.arc(sx, sy, sat.size, 0, Math.PI * 2);
           ctx.fill();
           ctx.shadowBlur = 0;
-        }
+        });
         ctx.restore();
 
         // クリック／タップの光の波紋
@@ -552,7 +717,7 @@
           p.r += reduceMotion ? 6 : 2.6;
           p.alpha *= 0.965;
 
-          ctx.strokeStyle = `rgba(56, 189, 248, ${p.alpha})`;
+          ctx.strokeStyle = `rgba(${activeTheme.pulseRgb}, ${p.alpha})`;
           ctx.lineWidth = 1.25;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
