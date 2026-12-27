@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Remix Sweeper - モード切替型マインスイーパ・パズル</title>
+  <style>
+    :root {
+      --bg-base: #0d1117;
+      --bg-panel: #161c26;
+      --bg-panel-2: #1d2533;
+      --border: #2c374b;
+      --text-main: #eef3fb;
+      --text-sub: #9aa8bf;
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.18);
+      --accent-glow: rgba(167, 139, 250, 0.45);
+      --danger: #ff5c77;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --cell-hidden: #263145;
+      --cell-hidden-top: #32405a;
+      --cell-open: #121821;
+      --cell-void: #0a0e14;
+    }
+
+    /* モード別アクセントテーマ */
+    body[data-mode="liar"] {
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.18);
+      --accent-glow: rgba(167, 139, 250, 0.45);
+    }
+    body[data-mode="gravity"] {
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --accent-glow: rgba(56, 189, 248, 0.45);
+    }
+    body[data-mode="budget"] {
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.18);
+      --accent-glow: rgba(251, 191, 36, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #1b2435 0%, var(--bg-base) 65%);
+      color: var(--text-main);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ヘッダ */
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #ffffff 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      touch-action: manipulation;
+    }
+
+    .mini-btn:active { transform: scale(0.94); }
+    .mini-btn.retry-btn {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    /* モード切替タブ */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(13, 17, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .mode-tab {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .mode-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+      box-shadow: 0 0 12px var(--accent-soft);
+    }
+
+    /* ルール説明バー（1〜2行） */
+    .rule-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #d2dceb;
+    }
+
+    /* ステータスバー */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-label {
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      color: var(--text-sub);
+      line-height: 1.1;
+    }
+
+    .stat-val {
+      margin-top: 2px;
+      font-size: 16px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.danger { color: var(--danger); }
+    .stat-val.success { color: var(--success); }
+
+    /* 盤面コンテナ（スマホ縦画面の中央に正方形収まり） */
+    .board-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #board {
+      width: min(100%, 420px, 54dvh);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      gap: 3px;
+      padding: 6px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      touch-action: manipulation;
+    }
+
+    #board.drone-aiming {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35), 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .cell {
+      position: relative;
+      border: none;
+      border-radius: 6px;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(14px, 4.2vw, 20px);
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .cell.hidden-cell {
+      background: linear-gradient(180deg, var(--cell-hidden-top), var(--cell-hidden));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4);
+      color: var(--text-main);
+    }
+
+    .cell.hidden-cell:active {
+      transform: scale(0.92);
+    }
+
+    .cell.open-cell {
+      background: var(--cell-open);
+      border: 1px solid #202938;
+      color: var(--text-main);
+    }
+
+    .cell.void-cell {
+      background: var(--cell-void);
+      border: 1px dashed #1c2432;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .cell.flagged-cell {
+      background: linear-gradient(180deg, #3b3048, #272033);
+      border: 1px solid rgba(255, 92, 119, 0.55);
+    }
+
+    .cell.exploded-cell {
+      background: linear-gradient(180deg, #7f1d2d, #4c111b);
+      border: 1.5px solid var(--danger);
+      color: #fff;
+    }
+
+    .cell.mine-reveal {
+      background: #2b1a22;
+      border: 1px solid #6b2b3b;
+    }
+
+    /* ライアー用：疑いマーク＆答え合わせハイライト */
+    .cell.suspect-cell {
+      box-shadow: inset 0 0 0 2px #c084fc, 0 0 10px rgba(192, 132, 252, 0.45);
+    }
+
+    .cell.suspect-cell::after {
+      content: "?";
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      font-size: 9px;
+      font-weight: 900;
+      color: #e9d5ff;
+      background: #7e22ce;
+      border-radius: 3px;
+      padding: 0 3px;
+      line-height: 1.2;
+    }
+
+    .cell.liar-reveal {
+      background: linear-gradient(135deg, #4c1d95, #7e22ce) !important;
+      border: 2px solid #f5d0fe !important;
+      box-shadow: 0 0 14px rgba(217, 70, 239, 0.75);
+      color: #fff !important;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .liar-truth-sub {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 1px;
+    }
+
+    /* グラビティ用：落下＆数字変化アニメーション */
+    .cell.dropping {
+      animation: cellDrop 0.27s cubic-bezier(0.22, 0.85, 0.36, 1) both;
+    }
+
+    @keyframes cellDrop {
+      0% {
+        transform: translateY(calc(-105% * var(--drop-rows, 1)));
+        opacity: 0.78;
+      }
+      80% {
+        transform: translateY(3%);
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .cell.clearing-flash {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent) !important;
+      transform: scale(0.84);
+      opacity: 0.55;
+    }
+
+    .cell.num-updated {
+      animation: numPulse 0.36s ease-out;
+    }
+
+    @keyframes numPulse {
+      0% { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(56, 189, 248, 0.25); }
+      100% { box-shadow: none; }
+    }
+
+    /* バジェット用：ドローン確認済み安全セル演出 */
+    .cell.drone-scanned {
+      animation: scanGlow 0.55s ease-out;
+    }
+
+    @keyframes scanGlow {
+      0% { box-shadow: 0 0 14px var(--warn), inset 0 0 0 2px var(--warn); }
+      100% { box-shadow: none; }
+    }
+
+    /* マインスイーパ数字カラー（高視認性） */
+    .n1 { color: #60a5fa; }
+    .n2 { color: #34d399; }
+    .n3 { color: #fb7185; }
+    .n4 { color: #a78bfa; }
+    .n5 { color: #fbbf24; }
+    .n6 { color: #2dd4bf; }
+    .n7 { color: #f472b6; }
+    .n8 { color: #e2e8f0; }
+
+    /* トースト＆結果バナー */
+    #toast {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      background: rgba(15, 22, 33, 0.95);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #result-banner {
+      display: none;
+      background: var(--bg-panel-2);
+      border: 1.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 8px 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    #result-banner.show {
+      display: flex;
+    }
+
+    #result-banner.win {
+      border-color: var(--success);
+      background: linear-gradient(135deg, rgba(16, 65, 50, 0.85), rgba(22, 28, 38, 0.95));
+    }
+
+    #result-banner.lose {
+      border-color: var(--danger);
+      background: linear-gradient(135deg, rgba(78, 22, 36, 0.85), rgba(22, 28, 38, 0.95));
+    }
+
+    .result-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-title {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .result-detail {
+      margin-top: 2px;
+      font-size: 11px;
+      color: #d6e0ef;
+      line-height: 1.35;
+    }
+
+    .result-retry {
+      flex-shrink: 0;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: none;
+      background: var(--accent);
+      color: #0b1017;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .result-retry:active { transform: scale(0.95); }
+
+    /* 下部片手操作トグルバー（大きめで押しやすい） */
+    .bottom-controls {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .tool-group {
+      flex: 1;
+      display: flex;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+    }
+
+    .tool-btn {
+      flex: 1;
+      min-height: 52px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      touch-action: manipulation;
+    }
+
+    .tool-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+      box-shadow: 0 0 14px var(--accent-soft);
+    }
+
+    .tool-btn:active { transform: scale(0.96); }
+
+    .drone-btn {
+      min-width: 114px;
+      min-height: 52px;
+      padding: 0 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--warn);
+      background: linear-gradient(180deg, rgba(120, 82, 16, 0.85), rgba(66, 44, 10, 0.92));
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      touch-action: manipulation;
+    }
+
+    .drone-btn.armed {
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      color: #140c03;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.65);
+    }
+
+    .drone-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .drone-btn.hidden,
+    .tool-btn.hidden {
+      display: none;
+    }
+
+    .foot-tip {
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-sub);
+      opacity: 0.78;
+    }
+  </style>
+</head>
+<body data-mode="liar">
+  <div id="app">
+    <!-- ヘッダ -->
+    <div class="header-row">
+      <div class="brand">
+        <h1>REMIX SWEEPER</h1>
+        <span class="brand-tag" id="mode-badge">9×9</span>
+      </div>
+      <div class="header-btns">
+        <button id="btn-sound" class="mini-btn" type="button" aria-label="サウンド切替" title="サウンドON/OFF">🔊</button>
+        <button id="btn-retry" class="mini-btn retry-btn" type="button" title="即リトライ">↺ リトライ</button>
+      </div>
+    </div>
+
+    <!-- モード切替タブ（MODES定義から自動生成） -->
+    <div id="mode-tabs" class="mode-tabs" role="tablist"></div>
+
+    <!-- モード別1〜2行ルール解説 -->
+    <div id="rule-bar" class="rule-bar"></div>
+
+    <!-- ステータスバー（3カード・モードにより内容が適応） -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label" id="stat-l1">地雷残り</span>
+        <span class="stat-val accent" id="stat-v1">12</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="stat-l2">タイム</span>
+        <span class="stat-val" id="stat-v2">0.0s</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="stat-l3">ベスト</span>
+        <span class="stat-val success" id="stat-v3">--</span>
+      </div>
+    </div>
+
+    <!-- 結果バナー（クリア・終了時に盤面を隠さず答え合わせできる位置に表示） -->
+    <div id="result-banner">
+      <div class="result-text">
+        <div class="result-title" id="result-title"></div>
+        <div class="result-detail" id="result-detail"></div>
+      </div>
+      <button id="btn-banner-retry" class="result-retry" type="button">もう1回</button>
+    </div>
+
+    <!-- メイン盤面 -->
+    <div class="board-stage">
+      <div id="toast"></div>
+      <div id="board" aria-label="マインスイーパ盤面"></div>
+    </div>
+
+    <!-- 下部片手操作トグル -->
+    <div class="bottom-controls">
+      <div class="tool-group">
+        <button id="tool-dig" class="tool-btn active" type="button">⛏ 掘る</button>
+        <button id="tool-flag" class="tool-btn" type="button">🚩 旗</button>
+        <button id="tool-suspect" class="tool-btn hidden" type="button">❓ 疑い</button>
+      </div>
+      <button id="btn-drone" class="drone-btn hidden" type="button">
+        <span>🛸 透視ドローン</span>
+        <span style="font-size:10.5px; opacity:0.9;">¥180 / 1マス確認</span>
+      </button>
+    </div>
+
+    <div class="foot-tip">初手は必ず安全 ｜ 数字タップで周囲一括オープン ｜ PCは右クリックで旗</div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ============================================================
+      // 1. セーブデータ管理（モード別ベスト記録を localStorage に保存）
+      // ============================================================
+      const SAVE_KEY = "remix_sweeper_save_v1";
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return { sound: true, best: {} };
+          const parsed = JSON.parse(raw);
+          return {
+            sound: parsed.sound !== false,
+            best: parsed.best && typeof parsed.best === "object" ? parsed.best : {},
+          };
+        } catch {
+          return { sound: true, best: {} };
+        }
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+        } catch {}
+      }
+
+      const saveData = loadSave();
+
+      // ============================================================
+      // 2. 軽量Web Audio効果音（外部ファイル不要）
+      // ============================================================
+      class SweeperAudio {
+        constructor(enabled) {
+          this.enabled = enabled;
+          this.ctx = null;
+        }
+        unlock() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        tone(freq, dur, type = "triangle", vol = 0.08, endFreq = null) {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx || this.ctx.state !== "running") return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.01);
+        }
+        playDig() { this.tone(420, 0.055, "triangle", 0.07, 540); }
+        playFlag() { this.tone(620, 0.05, "sine", 0.06, 480); }
+        playSuspect() { this.tone(520, 0.07, "sine", 0.07, 740); }
+        playDrop() { this.tone(360, 0.14, "sine", 0.08, 170); }
+        playDrone() {
+          this.tone(760, 0.07, "sine", 0.08, 1120);
+          setTimeout(() => this.tone(1120, 0.09, "sine", 0.07, 1480), 65);
+        }
+        playBoom() { this.tone(150, 0.34, "sawtooth", 0.14, 38); }
+        playWin() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            setTimeout(() => this.tone(f, 0.22, "triangle", 0.09), i * 70);
+          });
+        }
+      }
+
+      const audio = new SweeperAudio(saveData.sound);
+
+      // ============================================================
+      // 3. モード定義レジストリ（MODES）
+      //    新モード（記憶消失・陣取り・連鎖起爆など）を追加する際は、
+      //    この MODES オブジェクトに同一インターフェースでエントリを追加するだけで
+      //    タブ・ルール解説・ベスト記録・操作UIが自動連動します。
+      // ============================================================
+      const MODES = {
+        // ------------------------------------------------------------
+        // モード1：ライアー（嘘つき盤面）
+        // ------------------------------------------------------------
+        liar: {
+          id: "liar",
+          name: "ライアー",
+          icon: "🤥",
+          rows: 9,
+          cols: 9,
+          mines: 12,
+          rule: "盤面の数字のうち「1マスだけ」本来より +1 または -1 の嘘をついています。「❓疑い」で矛盾をマークしながら全安全マスを開こう！",
+          usesSuspectTool: true,
+          usesDrone: false,
+
+          onInit(eng) {
+            eng.modeData = { liarUid: null, liarOffset: 0 };
+          },
+
+          onAfterGenerate(eng, firstR, firstC) {
+            // 数字が1〜7の安全マス（できれば初手セル以外）からランダムに1箇所を嘘マスに選出
+            const candidates = [];
+            for (let r = 0; r < eng.rows; r++) {
+              for (let c = 0; c < eng.cols; c++) {
+                const cell = eng.cells[r][c];
+                if (!cell.mine && cell.adj >= 1 && cell.adj <= 7 && !(r === firstR && c === firstC)) {
+                  candidates.push(cell);
+                }
+              }
+            }
+            if (candidates.length === 0) return;
+            const pick = candidates[Math.floor(Math.random() * candidates.length)];
+            const offset = pick.adj === 1 ? 1 : pick.adj === 7 ? -1 : Math.random() < 0.5 ? 1 : -1;
+            pick.liarOffset = offset;
+            eng.modeData.liarUid = pick.uid;
+            eng.modeData.liarOffset = offset;
+          },
+
+          getDisplayNum(eng, cell) {
+            return cell.adj + (cell.liarOffset || 0);
+          },
+
+          getStats(eng) {
+            const best = saveData.best.liar;
+            return [
+              { label: "地雷残り", val: eng.mines - eng.countState("flagged"), cls: "accent" },
+              { label: "タイム", val: `${eng.elapsed.toFixed(1)}s`, cls: "" },
+              { label: "最短記録", val: best ? `${best.time.toFixed(1)}s` : "--", cls: "success" },
+            ];
+          },
+
+          onWin(eng) {
+            const liar = eng.findCellByUid(eng.modeData.liarUid);
+            const prev = saveData.best.liar;
+            const isBest = !prev || eng.elapsed < prev.time;
+            if (isBest) {
+              saveData.best.liar = { time: +eng.elapsed.toFixed(2) };
+              persistSave();
+            }
+            let detail = `クリアタイム ${eng.elapsed.toFixed(1)}秒${isBest ? "（★NEW BEST!）" : ""}`;
+            if (liar) {
+              const fake = liar.adj + liar.liarOffset;
+              const guessed = liar.suspect ? " 🎯 嘘マス的中！" : "";
+              detail += ` ／ 嘘マス(${liar.r + 1}行${liar.c + 1}列): 表示${fake}→本来${liar.adj}${guessed}`;
+            }
+            return { title: "🎉 推理クリア！", detail };
+          },
+
+          onLose(eng) {
+            const liar = eng.findCellByUid(eng.modeData.liarUid);
+            let detail = "地雷を踏んでしまいました。";
+            if (liar) {
+              const fake = liar.adj + liar.liarOffset;
+              detail = `答え合わせ：嘘マスは ${liar.r + 1}行${liar.c + 1}列（表示 ${fake} → 本来 ${liar.adj}）でした！`;
+            }
+            return { title: "💥 ミッション失敗", detail };
+          },
+        },
+
+        // ------------------------------------------------------------
+        // モード2：グラビティ（重力・落下）
+        // ------------------------------------------------------------
+        gravity: {
+          id: "gravity",
+          name: "グラビティ",
+          icon: "⬇️",
+          rows: 8,
+          cols: 8,
+          mines: 10,
+          rule: "空白(0)や周囲の安全が確定したマスは消滅し、上の未開封マス・地雷・旗が落下！数字がリアルタイムに再計算されます。",
+          usesSuspectTool: false,
+          usesDrone: false,
+
+          onInit(eng) {
+            eng.modeData = { clearedSafe: 0, chainCount: 0, maxChain: 0 };
+          },
+
+          onAfterReveal(eng) {
+            // 少しだけ開いた盤面を見せてから重力クリア＆落下を連鎖実行
+            eng.scheduleGravityPass(1);
+          },
+
+          getStats(eng) {
+            const totalSafe = eng.rows * eng.cols - eng.mines;
+            const doneSafe = eng.countResolvedSafe();
+            const best = saveData.best.gravity;
+            return [
+              { label: "安全進捗", val: `${doneSafe}/${totalSafe}`, cls: "accent" },
+              { label: "タイム", val: `${eng.elapsed.toFixed(1)}s`, cls: "" },
+              { label: "最短記録", val: best ? `${best.time.toFixed(1)}s` : "--", cls: "success" },
+            ];
+          },
+
+          onWin(eng) {
+            const prev = saveData.best.gravity;
+            const isBest = !prev || eng.elapsed < prev.time;
+            if (isBest) {
+              saveData.best.gravity = { time: +eng.elapsed.toFixed(2) };
+              persistSave();
+            }
+            return {
+              title: "🎉 グラビティ制覇！",
+              detail: `タイム ${eng.elapsed.toFixed(1)}秒${isBest ? "（★NEW BEST!）" : ""} ／ 最大落下連鎖 ${eng.modeData.maxChain}`,
+            };
+          },
+
+          onLose() {
+            return {
+              title: "💥 崩落誤爆",
+              detail: "落下で隣接数が変化する点に注意して再挑戦しよう！",
+            };
+          },
+        },
+
+        // ------------------------------------------------------------
+        // モード3：バジェット（予算制解体）
+        // ------------------------------------------------------------
+        budget: {
+          id: "budget",
+          name: "バジェット",
+          icon: "💰",
+          rows: 9,
+          cols: 9,
+          mines: 14,
+          rule: "掘るたび調査費 -¥50。連続安全で黒字化！地雷は即死ではなく罰金 -¥320。迷ったら ¥180 の透視ドローンを使おう。",
+          usesSuspectTool: false,
+          usesDrone: true,
+
+          // バランス定数
+          config: {
+            startMoney: 1000,
+            digCost: 50,
+            baseReward: 35,
+            comboStep: 6,
+            maxComboBonus: 36,
+            chainCellBonus: 8,
+            mineFine: 320,
+            droneCost: 180,
+          },
+
+          onInit(eng) {
+            eng.modeData = {
+              money: this.config.startMoney,
+              combo: 0,
+              maxCombo: 0,
+              droneArmed: false,
+              minesHit: 0,
+            };
+          },
+
+          // 手動で1マス掘る前の予算チェック＆費用控除
+          onBeforeDig(eng) {
+            const cfg = this.config;
+            if (eng.modeData.money < cfg.digCost) {
+              eng.finishGame(false, "予算が調査費(¥50)を下回り破産しました。");
+              return false;
+            }
+            eng.modeData.money -= cfg.digCost;
+            return true;
+          },
+
+          // 安全マスを開いた時の報酬計算（連鎖で複数開いた分はボーナス）
+          onSafeOpened(eng, openedCount, viaDrone = false) {
+            const cfg = this.config;
+            eng.modeData.combo += 1;
+            if (eng.modeData.combo > eng.modeData.maxCombo) {
+              eng.modeData.maxCombo = eng.modeData.combo;
+            }
+            const comboBonus = Math.min(cfg.maxComboBonus, eng.modeData.combo * cfg.comboStep);
+            const extraChain = Math.max(0, openedCount - 1) * cfg.chainCellBonus;
+            const gain = cfg.baseReward + comboBonus + extraChain;
+            eng.modeData.money += gain;
+
+            if (openedCount >= 4) {
+              eng.showToast(`💰 連鎖ボーナス +¥${gain} (コンボ${eng.modeData.combo})`);
+            } else if (viaDrone) {
+              eng.showToast(`🛸 安全確認 +¥${gain}`);
+            }
+          },
+
+          // 地雷を踏んだ時：即死せず罰金ペナルティ＆コンボリセット
+          onHitMine(eng, cell) {
+            const cfg = this.config;
+            cell.state = "exploded";
+            eng.modeData.combo = 0;
+            eng.modeData.minesHit += 1;
+            eng.modeData.money -= cfg.mineFine;
+            audio.playBoom();
+
+            if (eng.modeData.money <= 0) {
+              eng.modeData.money = Math.max(0, eng.modeData.money);
+              eng.finishGame(false, `修繕罰金 -¥${cfg.mineFine} により資金が尽き破産しました！`);
+              return true; // ゲーム終了
+            }
+            eng.showToast(`💥 誤爆罰金 -¥${cfg.mineFine}！（残 ¥${eng.modeData.money}）`);
+            // 残金が次の調査費未満かつまだ安全マスが残っている場合は破産
+            if (!eng.checkAllSafeOpened() && eng.modeData.money < cfg.digCost) {
+              eng.finishGame(false, `残金 ¥${eng.modeData.money} では次の調査費(¥${cfg.digCost})を払えず破産しました。`);
+              return true;
+            }
+            return false; // 続行
+          },
+
+          getStats(eng) {
+            const best = saveData.best.budget;
+            const m = eng.modeData.money;
+            return [
+              { label: "残金", val: `¥${m}`, cls: m < 220 ? "danger" : "accent" },
+              { label: "連続コンボ", val: `${eng.modeData.combo}連`, cls: "" },
+              { label: "最高残金", val: best ? `¥${best.money}` : "--", cls: "success" },
+            ];
+          },
+
+          onWin(eng) {
+            const finalMoney = eng.modeData.money;
+            const prev = saveData.best.budget;
+            const isBest = !prev || finalMoney > prev.money;
+            if (isBest) {
+              saveData.best.budget = { money: finalMoney };
+              persistSave();
+            }
+            return {
+              title: "🎉 黒字解体クリア！",
+              detail: `最終残金 ¥${finalMoney.toLocaleString()}${isBest ? "（★NEW BEST!）" : ""} ／ 誤爆 ${eng.modeData.minesHit}回`,
+            };
+          },
+
+          onLose(eng, customReason) {
+            return {
+              title: "💸 予算破綻（破産）",
+              detail: customReason || "資金が尽きました。コンボ維持とドローン活用が鍵です！",
+            };
+          },
+        },
+      };
+
+      // ============================================================
+      // 4. 共通盤面エンジン（BoardEngine）
+      // ============================================================
+      const boardEl = document.getElementById("board");
+      const modeTabsEl = document.getElementById("mode-tabs");
+      const ruleBarEl = document.getElementById("rule-bar");
+      const modeBadgeEl = document.getElementById("mode-badge");
+      const toastEl = document.getElementById("toast");
+      const resultBannerEl = document.getElementById("result-banner");
+      const resultTitleEl = document.getElementById("result-title");
+      const resultDetailEl = document.getElementById("result-detail");
+
+      const toolDigBtn = document.getElementById("tool-dig");
+      const toolFlagBtn = document.getElementById("tool-flag");
+      const toolSuspectBtn = document.getElementById("tool-suspect");
+      const btnDrone = document.getElementById("btn-drone");
+      const btnSound = document.getElementById("btn-sound");
+      const btnRetry = document.getElementById("btn-retry");
+      const btnBannerRetry = document.getElementById("btn-banner-retry");
+
+      class BoardEngine {
+        constructor() {
+          this.modeId = "liar";
+          this.rows = 9;
+          this.cols = 9;
+          this.mines = 12;
+          this.cells = [];
+          this.uidSeq = 1;
+
+          this.started = false;
+          this.status = "ready"; // ready | playing | win | lose
+          this.elapsed = 0;
+          this.timerHandle = null;
+          this.lastTick = 0;
+
+          this.tool = "dig"; // dig | flag | suspect
+          this.modeData = {};
+          this.busy = false;
+          this.toastTimer = null;
+          this.gravityTimer = null;
+        }
+
+        get mode() {
+          return MODES[this.modeId];
+        }
+
+        setMode(id) {
+          if (!MODES[id]) return;
+          this.modeId = id;
+          document.body.dataset.mode = id;
+          if (this.tool === "suspect" && !this.mode.usesSuspectTool) {
+            this.setTool("dig");
+          }
+          this.initGame();
+          this.renderTabs();
+        }
+
+        setTool(tool) {
+          this.tool = tool;
+          if (this.modeData.droneArmed) {
+            this.modeData.droneArmed = false;
+            boardEl.classList.remove("drone-aiming");
+          }
+          this.updateControlUI();
+        }
+
+        initGame() {
+          this.stopTimer();
+          if (this.gravityTimer) {
+            clearTimeout(this.gravityTimer);
+            this.gravityTimer = null;
+          }
+
+          const m = this.mode;
+          this.rows = m.rows;
+          this.cols = m.cols;
+          this.mines = m.mines;
+          this.started = false;
+          this.status = "ready";
+          this.elapsed = 0;
+          this.busy = false;
+          this.uidSeq = 1;
+
+          this.cells = [];
+          for (let r = 0; r < this.rows; r++) {
+            const row = [];
+            for (let c = 0; c < this.cols; c++) {
+              row.push(this.createCell(r, c));
+            }
+            this.cells.push(row);
+          }
+
+          if (m.onInit) m.onInit(this);
+
+          modeBadgeEl.textContent = `${this.rows}×${this.cols}・💣${this.mines}`;
+          ruleBarEl.textContent = m.rule;
+          resultBannerEl.className = "";
+          boardEl.classList.remove("drone-aiming");
+          boardEl.style.gridTemplateColumns = `repeat(${this.cols}, 1fr)`;
+          boardEl.style.gridTemplateRows = `repeat(${this.rows}, 1fr)`;
+
+          this.updateControlUI();
+          this.renderBoard();
+          this.renderStats();
+        }
+
+        createCell(r, c, isVoid = false) {
+          return {
+            uid: this.uidSeq++,
+            r,
+            c,
+            mine: false,
+            state: isVoid ? "void" : "hidden", // hidden | open | flagged | exploded | void
+            adj: 0,
+            liarOffset: 0,
+            suspect: false,
+            dropRows: 0,
+            numChanged: false,
+            clearing: false,
+            droneScanned: false,
+          };
+        }
+
+        neighbors(r, c) {
+          const list = [];
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr;
+              const nc = c + dc;
+              if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols) {
+                list.push(this.cells[nr][nc]);
+              }
+            }
+          }
+          return list;
+        }
+
+        findCellByUid(uid) {
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              if (this.cells[r][c].uid === uid) return this.cells[r][c];
+            }
+          }
+          return null;
+        }
+
+        countState(st) {
+          let n = 0;
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              if (this.cells[r][c].state === st) n++;
+            }
+          }
+          return n;
+        }
+
+        countResolvedSafe() {
+          let n = 0;
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              const cell = this.cells[r][c];
+              if (cell.state === "void" || (!cell.mine && cell.state === "open")) n++;
+            }
+          }
+          return n;
+        }
+
+        // 初手安全保証（初手および周囲3×3に地雷を置かない）で盤面生成
+        generateMines(safeR, safeC) {
+          const pool = [];
+          const fallback = [];
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              if (r === safeR && c === safeC) continue;
+              if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) {
+                fallback.push(this.cells[r][c]);
+              } else {
+                pool.push(this.cells[r][c]);
+              }
+            }
+          }
+
+          const shuffle = (arr) => {
+            for (let i = arr.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+          };
+          shuffle(pool);
+          shuffle(fallback);
+
+          let placed = 0;
+          for (const cell of [...pool, ...fallback]) {
+            if (placed >= this.mines) break;
+            cell.mine = true;
+            placed++;
+          }
+
+          this.recalcAdjacency(false);
+          if (this.mode.onAfterGenerate) {
+            this.mode.onAfterGenerate(this, safeR, safeC);
+          }
+        }
+
+        recalcAdjacency(markChanged = true) {
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              const cell = this.cells[r][c];
+              if (cell.state === "void") continue;
+              const prev = cell.adj;
+              let cnt = 0;
+              for (const nb of this.neighbors(r, c)) {
+                if (nb.state !== "void" && nb.mine) cnt++;
+              }
+              cell.adj = cnt;
+              cell.numChanged = markChanged && cell.state === "open" && prev !== cnt;
+            }
+          }
+        }
+
+        getDisplayNumber(cell) {
+          if (this.mode.getDisplayNum) return this.mode.getDisplayNum(this, cell);
+          return cell.adj;
+        }
+
+        startTimer() {
+          if (this.timerHandle) return;
+          this.lastTick = performance.now();
+          this.timerHandle = setInterval(() => {
+            if (this.status !== "playing") return;
+            const now = performance.now();
+            this.elapsed += (now - this.lastTick) / 1000;
+            this.lastTick = now;
+            this.renderStats();
+          }, 100);
+        }
+
+        stopTimer() {
+          if (this.timerHandle) {
+            clearInterval(this.timerHandle);
+            this.timerHandle = null;
+          }
+        }
+
+        showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          if (this.toastTimer) clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+        }
+
+        // セルへのユーザー操作ハンドラ
+        handleCellTap(r, c, forcedAction = null) {
+          if (this.busy || this.status === "win" || this.status === "lose") return;
+          const cell = this.cells[r][c];
+          if (!cell || cell.state === "void") return;
+
+          // バジェット：透視ドローン照準中
+          if (this.modeId === "budget" && this.modeData.droneArmed) {
+            this.useDroneOn(cell);
+            return;
+          }
+
+          const action = forcedAction || this.tool;
+
+          // ライアー：疑いマーク（開いた数字マスにも未開封マスにも付け外し可能！）
+          if (action === "suspect" && this.mode.usesSuspectTool) {
+            if (cell.state === "open" || cell.state === "hidden" || cell.state === "flagged") {
+              cell.suspect = !cell.suspect;
+              audio.playSuspect();
+              this.renderBoard();
+            }
+            return;
+          }
+
+          // 旗の設置／解除（未開封セルのみ）
+          if (action === "flag") {
+            if (cell.state === "hidden") {
+              cell.state = "flagged";
+              audio.playFlag();
+              this.renderBoard();
+              this.renderStats();
+            } else if (cell.state === "flagged") {
+              cell.state = "hidden";
+              audio.playFlag();
+              this.renderBoard();
+              this.renderStats();
+            } else if (cell.state === "open" && this.mode.usesSuspectTool && forcedAction === "flag") {
+              // PC右クリックで開いた数字マスを疑いマーク切替できる便利仕様
+              cell.suspect = !cell.suspect;
+              audio.playSuspect();
+              this.renderBoard();
+            }
+            return;
+          }
+
+          // 掘るモード：開いた数字マスをタップした場合はコード（周囲一括オープン）
+          if (cell.state === "open") {
+            this.tryChordOpen(cell);
+            return;
+          }
+
+          if (cell.state !== "hidden") return;
+          this.digCell(cell);
+        }
+
+        digCell(cell, free = false) {
+          if (!this.started) {
+            this.started = true;
+            this.status = "playing";
+            this.generateMines(cell.r, cell.c);
+            this.startTimer();
+          }
+
+          if (!free && this.mode.onBeforeDig) {
+            if (!this.mode.onBeforeDig(this)) {
+              this.renderBoard();
+              this.renderStats();
+              return;
+            }
+          }
+
+          if (cell.mine) {
+            if (this.mode.onHitMine) {
+              const ended = this.mode.onHitMine(this, cell);
+              this.renderBoard();
+              this.renderStats();
+              if (!ended) this.updateControlUI();
+              return;
+            }
+            cell.state = "exploded";
+            audio.playBoom();
+            this.finishGame(false);
+            return;
+          }
+
+          const openedCount = this.floodReveal(cell.r, cell.c);
+          audio.playDig();
+
+          if (this.mode.onSafeOpened) {
+            this.mode.onSafeOpened(this, openedCount, free);
+          }
+
+          if (this.checkAllSafeOpened()) {
+            this.finishGame(true);
+            return;
+          }
+
+          if (this.mode.onAfterReveal) {
+            this.mode.onAfterReveal(this);
+          }
+
+          this.renderBoard();
+          this.renderStats();
+          this.updateControlUI();
+        }
+
+        // 空白(0)フラッドフィルオープン
+        floodReveal(startR, startC) {
+          const queue = [this.cells[startR][startC]];
+          let count = 0;
+          while (queue.length > 0) {
+            const cur = queue.shift();
+            if (cur.state !== "hidden" || cur.mine) continue;
+            cur.state = "open";
+            count++;
+            const disp = this.getDisplayNumber(cur);
+            if (cur.adj === 0 && disp === 0) {
+              for (const nb of this.neighbors(cur.r, cur.c)) {
+                if (nb.state === "hidden" && !nb.mine) queue.push(nb);
+              }
+            }
+          }
+          return count;
+        }
+
+        // 開封済み数字タップによる周囲一括オープン（コード）
+        tryChordOpen(cell) {
+          if (cell.suspect) return; // 嘘疑いマーク中は誤爆防止
+          const targetNum = this.getDisplayNumber(cell);
+          if (targetNum <= 0) return;
+
+          const nbs = this.neighbors(cell.r, cell.c);
+          const flagCount = nbs.filter((n) => n.state === "flagged" || n.state === "exploded").length;
+          if (flagCount !== targetNum) return;
+
+          const hiddenNbs = nbs.filter((n) => n.state === "hidden");
+          if (hiddenNbs.length === 0) return;
+
+          for (const target of hiddenNbs) {
+            if (this.status !== "playing") break;
+            this.digCell(target);
+          }
+        }
+
+        // バジェット専用：透視ドローン使用
+        useDroneOn(cell) {
+          const cfg = MODES.budget.config;
+          if (cell.state !== "hidden") {
+            this.showToast("未開封のマスを選んでください");
+            return;
+          }
+          if (this.modeData.money < cfg.droneCost) {
+            this.showToast("資金が足りません");
+            return;
+          }
+
+          if (!this.started) {
+            this.started = true;
+            this.status = "playing";
+            this.generateMines(cell.r, cell.c);
+            this.startTimer();
+          }
+
+          this.modeData.money -= cfg.droneCost;
+          this.modeData.droneArmed = false;
+          boardEl.classList.remove("drone-aiming");
+          audio.playDrone();
+
+          if (cell.mine) {
+            cell.state = "flagged";
+            cell.droneScanned = true;
+            this.showToast("🛸 地雷を検知し安全にマーキング！");
+            this.renderBoard();
+            this.renderStats();
+            this.updateControlUI();
+          } else {
+            cell.droneScanned = true;
+            this.digCell(cell, true);
+          }
+        }
+
+        // グラビティ専用：安全確定マス（0または周囲の未開封安全マスが0）の消滅＆落下連鎖
+        scheduleGravityPass(chainLevel) {
+          if (this.status !== "playing") return;
+
+          const toClear = [];
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              const cell = this.cells[r][c];
+              if (cell.state !== "open" || cell.mine) continue;
+              const nbs = this.neighbors(r, c);
+              const hasHiddenSafe = nbs.some((n) => !n.mine && (n.state === "hidden" || n.state === "flagged"));
+              if (cell.adj === 0 || !hasHiddenSafe) {
+                toClear.push(cell);
+              }
+            }
+          }
+
+          if (toClear.length === 0) {
+            this.busy = false;
+            return;
+          }
+
+          this.busy = true;
+          toClear.forEach((c) => { c.clearing = true; });
+          this.renderBoard();
+
+          this.gravityTimer = setTimeout(() => {
+            if (this.status !== "playing") {
+              this.busy = false;
+              return;
+            }
+
+            // 1) 対象マスを消滅(void)にする
+            for (const c of toClear) {
+              c.state = "void";
+              c.clearing = false;
+            }
+
+            // 2) 各列ごとに非voidマスを下に詰めて落下距離を記録
+            let movedAny = false;
+            for (let c = 0; c < this.cols; c++) {
+              const survivors = [];
+              for (let r = this.rows - 1; r >= 0; r--) {
+                const cell = this.cells[r][c];
+                if (cell.state !== "void") survivors.push({ cell, oldR: r });
+              }
+              let writeR = this.rows - 1;
+              for (const item of survivors) {
+                const drop = writeR - item.oldR;
+                item.cell.r = writeR;
+                item.cell.c = c;
+                item.cell.dropRows = drop;
+                if (drop > 0) movedAny = true;
+                this.cells[writeR][c] = item.cell;
+                writeR--;
+              }
+              while (writeR >= 0) {
+                this.cells[writeR][c] = this.createCell(writeR, c, true);
+                writeR--;
+              }
+            }
+
+            // 3) 隣接数をリアルタイム再計算
+            this.recalcAdjacency(true);
+            if (movedAny) {
+              audio.playDrop();
+              if (chainLevel > this.modeData.maxChain) this.modeData.maxChain = chainLevel;
+              if (chainLevel >= 2) this.showToast(`⬇️ ${chainLevel}連鎖グラビティ！`);
+            }
+
+            this.renderBoard();
+            this.renderStats();
+
+            if (this.checkAllSafeOpened()) {
+              this.busy = false;
+              this.finishGame(true);
+              return;
+            }
+
+            // 落下で新たに0または安全確定になったマスがあれば連鎖落下
+            this.gravityTimer = setTimeout(() => {
+              this.clearTransientAnimFlags();
+              this.scheduleGravityPass(chainLevel + 1);
+            }, 260);
+          }, 170);
+        }
+
+        clearTransientAnimFlags() {
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              this.cells[r][c].dropRows = 0;
+              this.cells[r][c].numChanged = false;
+            }
+          }
+        }
+
+        checkAllSafeOpened() {
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              const cell = this.cells[r][c];
+              if (!cell.mine && (cell.state === "hidden" || cell.state === "flagged")) {
+                return false;
+              }
+            }
+          }
+          return true;
+        }
+
+        finishGame(isWin, customReason = "") {
+          this.status = isWin ? "win" : "lose";
+          this.busy = false;
+          this.stopTimer();
+          if (this.modeData.droneArmed) {
+            this.modeData.droneArmed = false;
+            boardEl.classList.remove("drone-aiming");
+          }
+
+          if (isWin) audio.playWin();
+
+          const info = isWin
+            ? this.mode.onWin(this)
+            : this.mode.onLose(this, customReason);
+
+          resultBannerEl.className = `show ${isWin ? "win" : "lose"}`;
+          resultTitleEl.textContent = info.title;
+          resultDetailEl.textContent = info.detail;
+
+          this.renderBoard();
+          this.renderStats();
+          this.updateControlUI();
+        }
+
+        // ============================================================
+        // UI描画（タブ・ステータス・下部コントロール・盤面DOM）
+        // ============================================================
+        renderTabs() {
+          modeTabsEl.innerHTML = "";
+          Object.values(MODES).forEach((m) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `mode-tab${m.id === this.modeId ? " active" : ""}`;
+            btn.innerHTML = `<span>${m.icon}</span><span>${m.name}</span>`;
+            btn.addEventListener("click", () => {
+              audio.playFlag();
+              this.setMode(m.id);
+            });
+            modeTabsEl.appendChild(btn);
+          });
+        }
+
+        renderStats() {
+          const stats = this.mode.getStats(this);
+          stats.forEach((s, i) => {
+            const idx = i + 1;
+            document.getElementById(`stat-l${idx}`).textContent = s.label;
+            const vEl = document.getElementById(`stat-v${idx}`);
+            vEl.textContent = s.val;
+            vEl.className = `stat-val${s.cls ? " " + s.cls : ""}`;
+          });
+        }
+
+        updateControlUI() {
+          toolDigBtn.classList.toggle("active", this.tool === "dig" && !this.modeData.droneArmed);
+          toolFlagBtn.classList.toggle("active", this.tool === "flag" && !this.modeData.droneArmed);
+          toolSuspectBtn.classList.toggle("hidden", !this.mode.usesSuspectTool);
+          toolSuspectBtn.classList.toggle("active", this.tool === "suspect");
+
+          const showDrone = Boolean(this.mode.usesDrone);
+          btnDrone.classList.toggle("hidden", !showDrone);
+          if (showDrone) {
+            const canBuy =
+              (this.status === "ready" || this.status === "playing") &&
+              this.modeData.money >= MODES.budget.config.droneCost;
+            btnDrone.disabled = !canBuy && !this.modeData.droneArmed;
+            btnDrone.classList.toggle("armed", Boolean(this.modeData.droneArmed));
+          }
+        }
+
+        renderBoard() {
+          const ended = this.status === "win" || this.status === "lose";
+          const frag = document.createDocumentFragment();
+
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              const cell = this.cells[r][c];
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.dataset.r = r;
+              btn.dataset.c = c;
+
+              const classes = ["cell"];
+              if (cell.state === "void") {
+                classes.push("void-cell");
+              } else if (cell.state === "exploded") {
+                classes.push("exploded-cell");
+                btn.textContent = "💥";
+              } else if (ended && cell.mine && cell.state !== "flagged") {
+                classes.push("mine-reveal");
+                btn.textContent = "💣";
+              } else if (cell.state === "flagged") {
+                classes.push("flagged-cell");
+                btn.textContent = ended && !cell.mine ? "❌" : "🚩";
+              } else if (cell.state === "hidden") {
+                classes.push("hidden-cell");
+              } else if (cell.state === "open") {
+                classes.push("open-cell");
+                const disp = this.getDisplayNumber(cell);
+                if (ended && cell.liarOffset !== 0) {
+                  // ライアー答え合わせハイライト
+                  classes.push("liar-reveal");
+                  btn.innerHTML = `<span>${disp}</span><span class="liar-truth-sub">→${cell.adj}</span>`;
+                } else if (disp > 0) {
+                  classes.push(`n${Math.min(8, disp)}`);
+                  btn.textContent = String(disp);
+                }
+              }
+
+              // 終了時に未開封だった嘘マスも答え合わせ表示
+              if (ended && cell.liarOffset !== 0 && cell.state !== "open") {
+                classes.push("liar-reveal");
+                btn.innerHTML = `<span>${this.getDisplayNumber(cell)}</span><span class="liar-truth-sub">→${cell.adj}</span>`;
+              }
+
+              if (cell.suspect) classes.push("suspect-cell");
+              if (cell.clearing) classes.push("clearing-flash");
+              if (cell.numChanged) classes.push("num-updated");
+              if (cell.droneScanned) {
+                classes.push("drone-scanned");
+                cell.droneScanned = false;
+              }
+              if (cell.dropRows > 0) {
+                classes.push("dropping");
+                btn.style.setProperty("--drop-rows", String(cell.dropRows));
+              }
+
+              btn.className = classes.join(" ");
+              frag.appendChild(btn);
+            }
+          }
+
+          boardEl.innerHTML = "";
+          boardEl.appendChild(frag);
+        }
+      }
+
+      // ============================================================
+      // 5. イベント接続＆起動
+      // ============================================================
+      const engine = new BoardEngine();
+
+      // 盤面のクリック／右クリックをイベント委譲で処理
+      boardEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cell");
+        if (!btn) return;
+        engine.handleCellTap(Number(btn.dataset.r), Number(btn.dataset.c));
+      });
+
+      boardEl.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        const btn = e.target.closest(".cell");
+        if (!btn) return;
+        engine.handleCellTap(Number(btn.dataset.r), Number(btn.dataset.c), "flag");
+      });
+
+      // 下部トグルボタン
+      toolDigBtn.addEventListener("click", () => {
+        audio.playFlag();
+        engine.setTool("dig");
+      });
+      toolFlagBtn.addEventListener("click", () => {
+        audio.playFlag();
+        engine.setTool("flag");
+      });
+      toolSuspectBtn.addEventListener("click", () => {
+        audio.playSuspect();
+        engine.setTool("suspect");
+      });
+
+      // バジェット：透視ドローン起動／キャンセル
+      btnDrone.addEventListener("click", () => {
+        if (engine.modeId !== "budget") return;
+        const armed = !engine.modeData.droneArmed;
+        engine.modeData.droneArmed = armed;
+        boardEl.classList.toggle("drone-aiming", armed);
+        audio.playDrone();
+        if (armed) engine.showToast("🛸 確認したい未開封マスをタップしてください");
+        engine.updateControlUI();
+      });
+
+      // サウンド切替＆即リトライ
+      function syncSoundBtn() {
+        btnSound.textContent = audio.enabled ? "🔊" : "🔇";
+        btnSound.style.opacity = audio.enabled ? "1" : "0.55";
+      }
+
+      btnSound.addEventListener("click", () => {
+        audio.enabled = !audio.enabled;
+        saveData.sound = audio.enabled;
+        persistSave();
+        syncSoundBtn();
+        if (audio.enabled) audio.playDig();
+      });
+
+      btnRetry.addEventListener("click", () => {
+        audio.playFlag();
+        engine.initGame();
+      });
+      btnBannerRetry.addEventListener("click", () => {
+        audio.playFlag();
+        engine.initGame();
+      });
+
+      // 初期化
+      syncSoundBtn();
+      engine.renderTabs();
+      engine.initGame();
+    })();
+  </script>
+</body>
+</html>
