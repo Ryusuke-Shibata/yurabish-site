@@ -68,9 +68,9 @@
       background-color: var(--box-bg);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 28px 16px;
-      margin-bottom: 14px;
-      min-height: 112px;
+      padding: 32px 16px;
+      margin-bottom: 20px;
+      min-height: 116px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -127,39 +127,6 @@
       font-size: 1.25rem;
       font-weight: bold;
       color: var(--text-sub);
-    }
-
-    .meaning-actions {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      min-height: 30px;
-      margin-bottom: 16px;
-    }
-
-    .meaning-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.78rem;
-      color: var(--text-sub);
-      background-color: transparent;
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      padding: 5px 12px;
-      text-decoration: none;
-      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .meaning-btn:hover {
-      color: var(--text-main);
-      border-color: var(--accent-color);
-      background-color: rgba(56, 189, 248, 0.1);
-    }
-
-    .meaning-btn.is-hidden {
-      display: none;
     }
 
     .generate-btn {
@@ -264,11 +231,6 @@
       </div>
     </div>
 
-    <div class="meaning-actions" id="meaningActions">
-      <a class="meaning-btn is-hidden" id="meaning1" target="_blank" rel="noopener noreferrer"></a>
-      <a class="meaning-btn is-hidden" id="meaning2" target="_blank" rel="noopener noreferrer"></a>
-    </div>
-
     <button class="generate-btn" id="generateBtn" onclick="generateTopic()" disabled>準備中...</button>
     <p class="status-bar" id="statusBar">日本語 Wiktionary から語群を取得しています...</p>
     <a class="back-to-site" href="/tools/topic-generator/">← Sairy Hub の解説ページへ戻る</a>
@@ -305,8 +267,6 @@
     const statusEl = document.getElementById('statusBar');
     const word1El = document.getElementById('word1');
     const word2El = document.getElementById('word2');
-    const meaning1El = document.getElementById('meaning1');
-    const meaning2El = document.getElementById('meaning2');
 
     // Wiktionary ページ URL を生成（意味確認はリンク遷移のみで行い、追加APIを消費しない）
     function getWiktionaryUrl(word) {
@@ -372,21 +332,6 @@
         badgeEl.classList.add('is-placeholder');
         badgeEl.removeAttribute('title');
       }
-    }
-
-    function renderMeaningButtons(w1, w2) {
-      if (!w1 || !w2) {
-        meaning1El.classList.add('is-hidden');
-        meaning2El.classList.add('is-hidden');
-        return;
-      }
-      meaning1El.href = getWiktionaryUrl(w1);
-      meaning1El.textContent = `📖 「${w1}」の意味を見る ↗`;
-      meaning1El.classList.remove('is-hidden');
-
-      meaning2El.href = getWiktionaryUrl(w2);
-      meaning2El.textContent = `📖 「${w2}」の意味を見る ↗`;
-      meaning2El.classList.remove('is-hidden');
     }
 
     // Wiktionary API からランダムな開始位置の1バッチ（最大200件→間引いて保持）を直列取得
@@ -511,7 +456,6 @@
       isShuffling = true;
       btnEl.disabled = true;
       displayEl.classList.add('shuffling');
-      renderMeaningButtons(null, null);
 
       let count = 0;
       const timer = setInterval(() => {
@@ -527,7 +471,6 @@
             const [w1, w2] = pair;
             renderWordBadge(word1El, w1, true);
             renderWordBadge(word2El, w2, true);
-            renderMeaningButtons(w1, w2);
             setCreditStatus();
           }
 
