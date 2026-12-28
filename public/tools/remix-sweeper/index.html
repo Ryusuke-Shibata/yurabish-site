@@ -1037,7 +1037,7 @@
           name: "グラビティ",
           icon: "⬇️",
           mineDensity: 0.145,
-          rule: "開いた数字は消えずヒントとして残存！空白(0)の空間へ上の「未開封ブロック・旗」だけが落下し、全ブロック周囲の数字がリアルタイムに再計算されます。",
+          rule: "下が数字か空白（開いたマス）のとき、上の「未開封ブロック・旗」が下に落下！開いた空間は消えずに残り、すべての周囲の数字がリアルタイムに再計算されます。",
           usesSuspectTool: false,
           usesDrone: false,
 
@@ -1547,7 +1547,7 @@
                 if (nb.state !== "void" && nb.mine) cnt++;
               }
               cell.adj = cnt;
-              cell.numChanged = markChanged && cell.state === "open" && prev !== cnt;
+              cell.numChanged = markChanged && cell.state === "open" && prev !== cnt && (cnt > 0 || prev > 0);
             }
           }
         }
@@ -1758,25 +1758,22 @@
 
         // ============================================================
         // グラビティ改善版：
-        // ・開いた数字マス（adj > 0）は消えずにそのまま固定残存（ヒント保証！）
         // ・落ちるのは未開封ブロック（hidden / flagged）のみ
-        // ・同じ列内で、未開封ブロックの下に「空白(0)または空洞(void)」があれば
-        //   開いた数字マス・マップ外岩盤(disabled)を床としてそこまで落下！
-        // ・落下後、すべての有効マスの周囲地雷数をリアルタイム再計算し、
-        //   再計算で 0 になった開いたマスは周囲の安全マスを自動開放して連鎖！
+        // ・下が開いたマス（数字・空白のどちらも）なら、マップ外岩盤(disabled)まで下へ落下！
+        // ・上に抜けた空間は消滅させず「開いたマス(open)」として残し、
+        //   すべての有効マスの周囲地雷数をリアルタイムに再計算（ヒント消失ゼロ！）
         // ============================================================
         scheduleGravityDrop(chainLevel) {
           if (this.status !== "playing") return;
 
-          // まず落下が発生するか事前判定
           const isBlock = (cell) => !cell.disabled && (cell.state === "hidden" || cell.state === "flagged");
-          const isEmptySpace = (cell) =>
-            !cell.disabled && (cell.state === "void" || (cell.state === "open" && cell.adj === 0));
+          const isOpenSpace = (cell) => !cell.disabled && cell.state === "open";
 
+          // 落下が発生するか事前判定（開いたマスの上に未開封ブロックがあるか）
           let willMove = false;
           for (let c = 0; c < this.cols && !willMove; c++) {
             for (let r = this.rows - 1; r >= 1; r--) {
-              if (isEmptySpace(this.cells[r][c]) && isBlock(this.cells[r - 1][c])) {
+              if (isOpenSpace(this.cells[r][c]) && isBlock(this.cells[r - 1][c])) {
                 willMove = true;
                 break;
               }
@@ -1795,36 +1792,34 @@
               return;
             }
 
-            // 列ごとに、固定床（disabled または adj>0 の open 数字マス）で区切られた各セグメント内で
-            // 「未開封ブロックだけ」を下側へ詰め、上にできた空間を void（安全消化済み空洞）にする
+            // 列ごとに、マップ外岩盤(disabled)で区切られた各区間内で
+            // 未開封ブロックを下へ詰め、開いたマス(open)をその上に再配置する
             let totalMoved = 0;
             for (let c = 0; c < this.cols; c++) {
               let segEnd = this.rows - 1;
               while (segEnd >= 0) {
-                // 固定床（岩盤 disabled または 固定ヒントの開いた数字マス adj > 0）をスキップ
-                while (segEnd >= 0 && !isBlock(this.cells[segEnd][c]) && !isEmptySpace(this.cells[segEnd][c])) {
+                while (segEnd >= 0 && !isBlock(this.cells[segEnd][c]) && !isOpenSpace(this.cells[segEnd][c])) {
                   segEnd--;
                 }
                 if (segEnd < 0) break;
 
                 let segStart = segEnd;
-                while (segStart >= 0 && (isBlock(this.cells[segStart][c]) || isEmptySpace(this.cells[segStart][c]))) {
+                while (segStart >= 0 && (isBlock(this.cells[segStart][c]) || isOpenSpace(this.cells[segStart][c]))) {
                   segStart--;
                 }
                 const topR = segStart + 1;
 
-                // topR .. segEnd の区間内にある「未開封ブロック」と「空白・空洞」を分離
                 const blocks = [];
-                const spaces = [];
+                const opens = [];
                 for (let r = segEnd; r >= topR; r--) {
                   const cell = this.cells[r][c];
                   if (isBlock(cell)) blocks.push({ cell, oldR: r });
-                  else spaces.push(cell);
+                  else opens.push(cell);
                 }
 
-                // ブロックが下へ詰まる場合のみ再配置（上にブロックが無い空白はそのまま残す）
-                if (blocks.length > 0 && spaces.length > 0) {
+                if (blocks.length > 0 && opens.length > 0) {
                   let writeR = segEnd;
+                  // 1) 未開封ブロック・旗を下側へ落下配置
                   for (const item of blocks) {
                     const drop = writeR - item.oldR;
                     item.cell.r = writeR;
@@ -1834,10 +1829,13 @@
                     this.cells[writeR][c] = item.cell;
                     writeR--;
                   }
-                  // 上に残った隙間は安全処理済みの空洞(void)へ（元々開いていた空白0が上に抜けた分なので安全数完全保存）
-                  while (writeR >= topR) {
-                    const vCell = this.createCell(writeR, c, false, true);
-                    this.cells[writeR][c] = vCell;
+                  // 2) 開いた安全マスを上側へ残す（数字ヒントが消えない！）
+                  for (const openCell of opens) {
+                    openCell.r = writeR;
+                    openCell.c = c;
+                    openCell.dropRows = 0;
+                    openCell.adj = -1; // 移動後の再計算で更新演出が走るようにマーク
+                    this.cells[writeR][c] = openCell;
                     writeR--;
                   }
                 }
@@ -1846,10 +1844,10 @@
               }
             }
 
-            // すべてのブロック周囲をリアルタイム再計算！
+            // すべてのブロック周囲の数字をリアルタイム再計算！
             this.recalcAdjacency(true);
 
-            // 再計算によって 0 になった開いたマスに未開放の安全隣接マスがあれば自動で連鎖開放
+            // 再計算によって 0 になった開いたマスに未開封の安全隣接マスがあれば自動で連鎖開放
             let autoOpened = 0;
             for (let r = 0; r < this.rows; r++) {
               for (let c = 0; c < this.cols; c++) {
